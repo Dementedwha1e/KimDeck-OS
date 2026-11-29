@@ -1,0 +1,41 @@
+# Private research and legacy development
+/research/
+/launcher/
+/engine/reverse/
+*-v0*
+*-diagnostic.h
+*.bak
+*~
+
+# Compiled binaries
+/engine/kimdeck
+/engine/graphics
+/engine/input
+/engine/launcher
+/engine/external/demo
+*.o
+*.so
+*.bin
+*.raw
+*.img
+*.elf
+
+# Backups
+*.zip
+*.tar
+*.tar.gz
+
+# Privacy and security
+.env
+.env.*
+*.pem
+*.key
+*.log
+*credentials*
+*secrets*
+/notes/
+/personal/
+
+# Python cache
+__pycache__/
+*.pyc
