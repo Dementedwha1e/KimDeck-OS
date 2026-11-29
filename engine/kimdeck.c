@@ -1,4 +1,5 @@
 #include "version.h"
+#include "sdk/theme.h"
 
 
 #include "font.h"
@@ -149,8 +150,8 @@ static void draw_button(int index,int selected)
 
     int active=index==selected;
 
-    u32 bg=active?0x142e2b:0x172027;
-    u32 edge=active?0x44e5c1:0x31534e;
+    u32 bg=active?KD_SELECTED:KD_PANEL;
+    u32 edge=active?KD_ACCENT:KD_TILE_BORDER;
 
     rect(x,y,w,h,bg);
     outline(x,y,w,h,edge);
@@ -159,15 +160,15 @@ static void draw_button(int index,int selected)
 
     draw_text(
         x+14,y+8,names[index],
-        active?0x44e5c1:0xdce8e4);
+        active?KD_ACCENT:KD_TEXT);
 
     draw_text(
         x+w-24,y+8,numbers[index],
-        0x67877c);
+        KD_DIM);
 
     draw_text(
         x+14,y+32,descriptions[index],
-        0x91aaa3);
+        KD_SECONDARY);
 }
 
 static void settings_battery_icon(int x,int y);
@@ -176,46 +177,46 @@ static int recovery_active=0;
 
 static void draw_menu(int selected)
 {
-    rect(0,0,W,H,0x080e10);
-    rect(0,0,W,38,0x1c242e);
+    rect(0,0,W,H,KD_BG);
+    rect(0,0,W,38,KD_HEADER);
 
     if(recovery_active){
 
         draw_text(12,11,
-            "FALLBACK [RECOVERY]",0xe7c36c);
+            "FALLBACK [RECOVERY]",KD_WARNING);
 
     } else {
 
         draw_text(12,3,
             "KIMDECK " KIMDECK_UNIT,
-            0x44e5c1);
+            KD_ACCENT);
 
         draw_text(12,21,
             KIMDECK_VERSION " | ONE OF ONE",
-            0xaab9c8);
+            KD_MUTED);
     }
 
-    rect(0,38,W,1,0x31594c);
+    rect(0,38,W,1,KD_BORDER);
 
     for(int i=0;i<6;i++)
         draw_button(i,selected);
 
     settings_battery_icon(340,8);
 
-    rect(0,254,W,18,0x1c242e);
+    rect(0,254,W,18,KD_HEADER);
 
     rect(12,260,6,6,
-        recovery_active?0xe7c36c:0x44e5c1);
+        recovery_active?KD_WARNING:KD_ACCENT);
 
     draw_text(26,254,
         recovery_active?
         "RECOVERY ACTIVE":"SYSTEM READY",
-        0x91aaa3);
+        KD_SECONDARY);
 
-    rect(300,254,180,18,0x235c53);
+    rect(300,254,180,18,KD_NAV);
 
     draw_text(350,254,
-        "TERMINAL >",0x44e5c1);
+        "TERMINAL >",KD_ACCENT);
 }
 
 static int hit_test(int x,int y)

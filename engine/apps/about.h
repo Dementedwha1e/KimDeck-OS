@@ -4,25 +4,25 @@
 static void about_row(
     int y,const char *label,const char *value)
 {
-    draw_text(24,y,label,0x78978e);
-    draw_text(160,y,value,0xdce8e4);
+    draw_text(24,y,label,KD_LABEL);
+    draw_text(160,y,value,KD_TEXT);
 }
 
 static void about_draw(void)
 {
     settings_header("KIMDECK | About");
 
-    rect(12,43,456,221,0x080e10);
-    outline(12,43,456,221,0x31594c);
+    rect(12,43,456,221,KD_BG);
+    outline(12,43,456,221,KD_BORDER);
 
     splash_large_text(
-        46,"KIMDECK",3,0x44e5c1);
+        46,"KIMDECK",3,KD_ACCENT);
 
     splash_center(
         98,KIMDECK_UNIT " / ONE OF ONE",
-        0xaab9c8);
+        KD_MUTED);
 
-    rect(24,118,432,1,0x31594c);
+    rect(24,118,432,1,KD_BORDER);
 
     about_row(123,"SYSTEM",
         KIMDECK_NAME " OS " KIMDECK_VERSION);

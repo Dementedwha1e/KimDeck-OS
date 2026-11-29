@@ -154,16 +154,16 @@ static void calc_string(char *out)
 
 static void calc_draw(void)
 {
-    rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
-    draw_text(12,11,"KIMDECK | Calculator",0x44e5c1);
+    draw_text(12,11,"KIMDECK | Calculator",KD_ACCENT);
 
-    rect(390,5,80,28,0x3c5f8c);
-    draw_text(414,11,"HOME",0xffffff);
+    rect(390,5,80,28,KD_NAV);
+    draw_text(414,11,"HOME",KD_WHITE);
 
-    rect(12,46,456,43,0x080d12);
-    outline(12,46,456,43,0x5a6e82);
+    rect(12,46,456,43,KD_INSET);
+    outline(12,46,456,43,KD_CONTROL_BORDER);
 
     char display[16];
     calc_string(display);
@@ -171,22 +171,22 @@ static void calc_draw(void)
     int len=0;
     while(display[len]) len++;
 
-    draw_text(450-len*8,59,display,0x44e5c1);
+    draw_text(450-len*8,59,display,KD_ACCENT);
 
     for(int i=0;i<16;i++){
         int x=12+(i%4)*116;
         int y=98+(i/4)*43;
 
-        u32 color=0x232c36;
+        u32 color=KD_PANEL;
 
-        if(i%4==3) color=0x3c5f8c;
-        if(i==14) color=0x235c53;
-        if(i==12) color=0x633838;
+        if(i%4==3) color=KD_NAV;
+        if(i==14) color=KD_NAV;
+        if(i==12) color=KD_DANGER;
 
         rect(x,y,108,36,color);
-        outline(x,y,108,36,0x5a6e82);
+        outline(x,y,108,36,KD_CONTROL_BORDER);
         draw_text(x+50,y+10,
-                  calc_keys[i],0xffffff);
+                  calc_keys[i],KD_WHITE);
     }
 }
 

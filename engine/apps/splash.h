@@ -51,42 +51,42 @@ static void splash_large_text(
 
 static void splash_draw(void)
 {
-    rect(0,0,W,H,0x080e10);
+    rect(0,0,W,H,KD_BG);
 
-    outline(7,7,466,258,0x31594c);
+    outline(7,7,466,258,KD_BORDER);
 
     draw_text(16,17,
-        "SYSTEM STARTUP",0x67877c);
+        "SYSTEM STARTUP",KD_DIM);
 
     draw_text(400,17,
-        "UNIT " KIMDECK_UNIT,0x67877c);
+        "UNIT " KIMDECK_UNIT,KD_DIM);
 
     splash_large_text(
-        57,"KIMDECK",5,0x44e5c1);
+        57,"KIMDECK",5,KD_ACCENT);
 
     splash_center(137,
         "ONE OF ONE",
-        0xaab9c8);
+        KD_MUTED);
 
     splash_center(161,
         "OS " KIMDECK_VERSION,
-        0x44e5c1);
+        KD_ACCENT);
 
     splash_center(183,
         "Developed by " KIMDECK_DEVELOPER,
-        0xdce8e4);
+        KD_TEXT);
 
     splash_center(202,
         "AI Development Assistant: " KIMDECK_ASSISTANT,
-        0xaab9c8);
+        KD_MUTED);
 
-    rect(16,226,448,1,0x31594c);
+    rect(16,226,448,1,KD_BORDER);
 
     draw_text(16,239,
-        "ARM926EJ-S / 32 MiB",0x67877c);
+        "ARM926EJ-S / 32 MiB",KD_DIM);
 
     draw_text(368,239,
-        "SYSTEM READY",0x44e5c1);
+        "SYSTEM READY",KD_ACCENT);
 }
 
 static void splash_pause(void)

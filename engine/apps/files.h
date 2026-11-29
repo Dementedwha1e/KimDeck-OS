@@ -285,34 +285,34 @@ static void file_reset(void)
 
 static void file_draw(void)
 {
-    rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
     draw_text(12,11,
         file_reader_mode?
         "KIMDECK | Reader":
-        "KIMDECK | Files",0x44e5c1);
+        "KIMDECK | Files",KD_ACCENT);
 
     if(file_truncated)
-        draw_text(300,11,"128 MAX",0xe7c36c);
+        draw_text(300,11,"128 MAX",KD_WARNING);
 
-    rect(390,5,80,28,0x3c5f8c);
-    draw_text(414,11,"HOME",0xffffff);
+    rect(390,5,80,28,KD_NAV);
+    draw_text(414,11,"HOME",KD_WHITE);
 
     char path_display[57];
 
     file_copy(path_display,file_path,57);
-    draw_text(12,40,path_display,0xaab9c8);
+    draw_text(12,40,path_display,KD_MUTED);
 
     if(file_error)
         draw_text(12,65,
-            "Directory read error",0xff7777);
+            "Directory read error",KD_ERROR_TEXT);
 
     else if(file_count==0)
         draw_text(12,65,
             file_reader_mode?
             "No readable documents":
-            "Empty directory",0xaab9c8);
+            "Empty directory",KD_MUTED);
 
     for(int row=0;row<FILE_ROWS;row++){
 
@@ -324,19 +324,19 @@ static void file_draw(void)
 
         rect(12,y,456,24,
             index==file_selected ?
-            0x3c5f8c : 0x232c36);
+            KD_NAV : KD_PANEL);
 
         draw_text(20,y+4,
             file_types[index]==4 ?
             "[D]" : "[F]",
             file_types[index]==4 ?
-            0xe7c36c : 0xaab9c8);
+            KD_WARNING : KD_MUTED);
 
         char label[51];
 
         file_copy(label,file_names[index],51);
 
-        draw_text(52,y+4,label,0xffffff);
+        draw_text(52,y+4,label,KD_WHITE);
     }
 
     const char *controls[4]={
@@ -346,13 +346,13 @@ static void file_draw(void)
     for(int i=0;i<4;i++){
         int x=12+i*116;
 
-        rect(x,233,108,30,0x232c36);
-        outline(x,233,108,30,0x5a6e82);
+        rect(x,233,108,30,KD_PANEL);
+        outline(x,233,108,30,KD_CONTROL_BORDER);
 
         int len=file_len(controls[i]);
 
         draw_text(x+(108-len*8)/2,
-                  240,controls[i],0xffffff);
+                  240,controls[i],KD_WHITE);
     }
 }
 

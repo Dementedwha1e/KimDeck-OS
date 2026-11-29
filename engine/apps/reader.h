@@ -155,22 +155,22 @@ static void reader_number(int n,char *out)
 
 static void reader_draw(void)
 {
-    rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
-    draw_text(12,11,"KIMDECK | Reader",0x44e5c1);
+    draw_text(12,11,"KIMDECK | Reader",KD_ACCENT);
 
-    rect(390,5,80,28,0x3c5f8c);
-    draw_text(414,11,"HOME",0xffffff);
+    rect(390,5,80,28,KD_NAV);
+    draw_text(414,11,"HOME",KD_WHITE);
 
-    draw_text(12,42,reader_name,0xaab9c8);
+    draw_text(12,42,reader_name,KD_MUTED);
 
-    rect(8,63,464,166,0x192027);
+    rect(8,63,464,166,KD_INSET);
 
     if(reader_error){
 
         draw_text(16,75,
-            "Unable to read file",0xff7777);
+            "Unable to read file",KD_ERROR_TEXT);
 
     } else {
 
@@ -179,31 +179,31 @@ static void reader_draw(void)
             draw_text(
                 16,65+row*16,
                 reader_lines[row],
-                0xe4e8ed);
+                KD_TEXT);
         }
     }
 
-    rect(12,237,100,27,0x232c36);
-    outline(12,237,100,27,0x5a6e82);
-    draw_text(46,242,"BACK",0xffffff);
+    rect(12,237,100,27,KD_PANEL);
+    outline(12,237,100,27,KD_CONTROL_BORDER);
+    draw_text(46,242,"BACK",KD_WHITE);
 
-    rect(120,237,80,27,0x232c36);
-    outline(120,237,80,27,0x5a6e82);
-    draw_text(152,242,"UP",0xffffff);
+    rect(120,237,80,27,KD_PANEL);
+    outline(120,237,80,27,KD_CONTROL_BORDER);
+    draw_text(152,242,"UP",KD_WHITE);
 
-    rect(380,237,88,27,0x232c36);
-    outline(380,237,88,27,0x5a6e82);
-    draw_text(408,242,"DOWN",0xffffff);
+    rect(380,237,88,27,KD_PANEL);
+    outline(380,237,88,27,KD_CONTROL_BORDER);
+    draw_text(408,242,"DOWN",KD_WHITE);
 
     char number[8];
 
     reader_number(reader_page+1,number);
 
-    draw_text(218,242,"Page",0xaab9c8);
-    draw_text(258,242,number,0x44e5c1);
+    draw_text(218,242,"Page",KD_MUTED);
+    draw_text(258,242,number,KD_ACCENT);
 
     if(reader_end)
-        draw_text(310,242,"END",0xaab9c8);
+        draw_text(310,242,"END",KD_MUTED);
 }
 
 /* Open a document */
