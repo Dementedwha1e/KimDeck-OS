@@ -358,7 +358,7 @@ static void maintenance_main(void)
     }
 
     draw_text(112,240,
-        "Maintenance tools ready",0xaab9c8);
+        "Maintenance tools ready",KD_MUTED);
 }
 
 /* Diagnostic result */
@@ -366,11 +366,11 @@ static void maintenance_main(void)
 static void maintenance_result(
     int y,const char *label,int passed)
 {
-    draw_text(12,y,label,0xdce8e4);
+    draw_text(12,y,label,KD_TEXT);
 
     draw_text(336,y,
         passed?"OK":"CHECK",
-        passed?0x44e5c1:0xe7c36c);
+        passed?KD_ACCENT:KD_WARNING);
 }
 
 /* Read-only system diagnostics */
@@ -533,21 +533,21 @@ static void maintenance_log_draw(void)
         maintenance_log_tail?
         "Recent log - last 4 KiB":
         "Current boot session",
-        0xaab9c8);
+        KD_MUTED);
 
-    rect(8,62,464,166,0x192027);
+    rect(8,62,464,166,KD_INSET);
 
     if(maintenance_log_error){
 
         draw_text(16,72,
             "Unable to read boot log",
-            0xef5555);
+            KD_ERROR);
 
     } else if(!maintenance_line_count){
 
         draw_text(16,72,
             "Boot log is empty",
-            0xaab9c8);
+            KD_MUTED);
 
     } else {
 
@@ -581,7 +581,7 @@ static void maintenance_log_draw(void)
             line[col]=0;
 
             draw_text(16,64+row*16,
-                line,0xdce8e4);
+                line,KD_TEXT);
         }
     }
 
@@ -607,16 +607,16 @@ static void maintenance_action_draw(void)
         draw_text(12,65,
             backup?"Backup successful":
                    "Settings restored",
-            0x44e5c1);
+            KD_ACCENT);
 
         draw_text(12,95,
             backup?"Executable verified byte for byte":
                    "Brightness restored to LOW",
-            0xdce8e4);
+            KD_TEXT);
 
         draw_text(12,119,
             "Personal data preserved",
-            0xaab9c8);
+            KD_MUTED);
 
         settings_button(
             12,174,456,45,"DONE");
@@ -628,7 +628,7 @@ static void maintenance_action_draw(void)
 
         draw_text(12,65,
             backup?"Backup failed":"Reset failed",
-            0xef5555);
+            KD_ERROR);
 
         if(backup){
 
@@ -638,23 +638,23 @@ static void maintenance_action_draw(void)
                 maintenance_backup_errno,num);
 
             draw_text(12,95,
-                "Failed operation:",0xaab9c8);
+                "Failed operation:",KD_MUTED);
 
             draw_text(12,119,
                 maintenance_backup_stage,
-                0xdce8e4);
+                KD_TEXT);
 
             draw_text(12,143,
-                "Linux errno:",0xaab9c8);
+                "Linux errno:",KD_MUTED);
 
             draw_text(120,143,
-                num,0xef5555);
+                num,KD_ERROR);
 
         } else {
 
             draw_text(12,95,
                 "Check brightness and storage",
-                0xaab9c8);
+                KD_MUTED);
         }
 
         settings_button(
@@ -666,30 +666,30 @@ static void maintenance_action_draw(void)
     draw_text(12,65,
         backup?"Back up running KimDeck?":
                "Restore default preferences?",
-        0x44e5c1);
+        KD_ACCENT);
 
     draw_text(12,93,
         backup?"Replaces existing manual backup.":
                "Screen brightness: LOW",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,117,
         backup?"Automatic fallback is preserved.":
                "Personal data will be preserved.",
-        0xaab9c8);
+        KD_MUTED);
 
     settings_button(
         12,174,222,45,"CANCEL");
 
     rect(246,174,222,45,
-        backup?0x235c53:0x63343b);
+        backup?KD_NAV:KD_DANGER);
 
-    outline(246,174,222,45,0x5a6e82);
+    outline(246,174,222,45,KD_CONTROL_BORDER);
 
     draw_text(
         backup?333:337,188,
         backup?"BACKUP":"RESET",
-        0xffffff);
+        KD_WHITE);
 }
 
 #include "rollback.h"
@@ -702,25 +702,25 @@ static void maintenance_removal_draw(void)
 
     draw_text(12,65,
         "Prepare SD card for removal?",
-        0xe7c36c);
+        KD_WARNING);
 
     draw_text(12,95,
         "KimDeck will close and flush data.",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,119,
         "Both SD mounts will be released.",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,143,
         "Shutdown required before removal.",
-        0xe7c36c);
+        KD_WARNING);
 
-    rect(12,230,222,34,0x235c53);
-    outline(12,230,222,34,0x44e5c1);
+    rect(12,230,222,34,KD_NAV);
+    outline(12,230,222,34,KD_ACCENT);
 
     draw_text(63,239,
-        "CONFIRM UNMOUNT",0xffffff);
+        "CONFIRM UNMOUNT",KD_WHITE);
 
     settings_button(
         246,230,222,34,"CANCEL");

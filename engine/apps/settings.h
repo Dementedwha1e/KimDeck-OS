@@ -40,38 +40,38 @@ static void settings_button(
     int x,int y,int w,int h,
     const char *label)
 {
-    rect(x,y,w,h,0x232c36);
-    outline(x,y,w,h,0x5a6e82);
+    rect(x,y,w,h,KD_PANEL);
+    outline(x,y,w,h,KD_CONTROL_BORDER);
 
     draw_text(
         x+(w-file_len(label)*8)/2,
         y+(h-16)/2,
-        label,0xffffff);
+        label,KD_WHITE);
 }
 
 /* Battery indicator */
 
 static void settings_battery_icon(int x,int y)
 {
-    rect(x,y,132,22,0x1c242e);
+    rect(x,y,132,22,KD_HEADER);
 
     if(hw_present==0){
 
         draw_text(x+8,y+3,
             hw_usb==1?"USB POWER":
             hw_ac==1?"AC POWER":"NO BATTERY",
-            0x44e5c1);
+            KD_ACCENT);
 
         return;
     }
 
-    outline(x,y+3,32,16,0xaab9c8);
-    rect(x+32,y+7,3,8,0xaab9c8);
+    outline(x,y+3,32,16,KD_MUTED);
+    rect(x+32,y+7,3,8,KD_MUTED);
 
     if(hw_charging){
 
         draw_text(x+44,y+3,
-            "CHG",0xe7c36c);
+            "CHG",KD_WARNING);
 
         return;
     }
@@ -79,17 +79,17 @@ static void settings_battery_icon(int x,int y)
     if(hw_percent<0){
 
         draw_text(x+44,y+3,
-            "?",0xaab9c8);
+            "?",KD_MUTED);
 
         return;
     }
 
-    u32 color=0x44e5c1;
+    u32 color=KD_ACCENT;
 
     if(hw_percent<=10)
-        color=0xef5555;
+        color=KD_ERROR;
     else if(hw_percent<=20)
-        color=0xe7c36c;
+        color=KD_WARNING;
 
     int fill=calc_divide(
         hw_percent*28,100);
@@ -112,10 +112,10 @@ static void settings_battery_icon(int x,int y)
 
 static void settings_header(const char *name)
 {
-    rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
-    draw_text(12,11,name,0x44e5c1);
+    draw_text(12,11,name,KD_ACCENT);
 
     settings_button(
         390,5,80,28,
@@ -156,7 +156,7 @@ static void settings_main(void)
     settings_header("KIMDECK | Settings");
 
     draw_text(14,48,
-        "Screen brightness",0xdce8e4);
+        "Screen brightness",KD_TEXT);
 
     const char *presets[3]={
         "LOW","MED","HIGH"
@@ -170,15 +170,15 @@ static void settings_main(void)
         int selected=(i==active);
 
         rect(x,72,144,32,
-            selected?0x235c53:0x232c36);
+            selected?KD_NAV:KD_PANEL);
 
         outline(x,72,144,32,
-            selected?0x44e5c1:0x5a6e82);
+            selected?KD_ACCENT:KD_CONTROL_BORDER);
 
         draw_text(
             x+(144-file_len(presets[i])*8)/2,
             80,presets[i],
-            selected?0x44e5c1:0xffffff);
+            selected?KD_ACCENT:KD_WHITE);
     }
 
     const char *labels[6]={
@@ -199,7 +199,7 @@ static void settings_main(void)
     if(settings_error)
         draw_text(12,256,
             "Brightness write failed",
-            0xef5555);
+            KD_ERROR);
 }
 
 /* System information */
@@ -210,23 +210,23 @@ static void settings_system(void)
 
     draw_text(12,48,
         "Software: " KIMDECK_NAME " " KIMDECK_VERSION,
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,68,
         "CPU: ARM926EJ-S / STMP378X",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,88,
         "Kernel: Linux 2.6.30",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,108,
         "Display: 480 x 272",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,128,
         "Physical RAM: 32 MB",
-        0xdce8e4);
+        KD_TEXT);
 
     char buf[512];
 
@@ -245,7 +245,7 @@ static void settings_system(void)
 
                 draw_text(
                     12,150+row*16,
-                    line,0x44e5c1);
+                    line,KD_ACCENT);
 
                 row++;
                 col=0;
@@ -259,7 +259,7 @@ static void settings_system(void)
     }
 
     draw_text(12,224,
-        "Uptime (seconds):",0xaab9c8);
+        "Uptime (seconds):",KD_MUTED);
 
     if(hw_read("/proc/uptime",
                buf,sizeof(buf))>0){
@@ -273,7 +273,7 @@ static void settings_system(void)
         }
 
         draw_text(164,224,
-            buf,0x44e5c1);
+            buf,KD_ACCENT);
     }
 
     settings_button(
@@ -296,53 +296,53 @@ static void settings_battery(void)
         hw_present==0?
         "No battery installed":
         "Battery presence unknown",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,108,
         "Original battery: 1150 mAh",
-        0xaab9c8);
+        KD_MUTED);
 
     if(hw_present==1){
 
         char num[12];
 
         draw_text(12,132,
-            "Voltage (mV):",0xdce8e4);
+            "Voltage (mV):",KD_TEXT);
 
         settings_number(
             calc_divide(hw_voltage,1000),
             num);
 
-        draw_text(160,132,num,0x44e5c1);
+        draw_text(160,132,num,KD_ACCENT);
 
         draw_text(12,156,
-            "Status:",0xdce8e4);
+            "Status:",KD_TEXT);
 
         draw_text(160,156,
-            hw_status,0x44e5c1);
+            hw_status,KD_ACCENT);
 
         draw_text(12,180,
-            "Health:",0xdce8e4);
+            "Health:",KD_TEXT);
 
         draw_text(160,180,
-            hw_health,0x44e5c1);
+            hw_health,KD_ACCENT);
 
     } else {
 
         draw_text(12,132,
             "Battery readings unavailable.",
-            0xaab9c8);
+            KD_MUTED);
     }
 
     draw_text(12,208,
         hw_usb==1?
         "USB power: Connected":
         "USB power: Not detected",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,232,
         "Charge percentage is estimated.",
-        0xaab9c8);
+        KD_MUTED);
 }
 
 /* Storage screen */
@@ -353,27 +353,27 @@ static void settings_storage(void)
 
     if(storage_secret_open){
 
-        rect(30,60,420,174,0x1c242e);
-        outline(30,60,420,174,0x44e5c1);
+        rect(30,60,420,174,KD_HEADER);
+        outline(30,60,420,174,KD_ACCENT);
 
         draw_text(180,76,
-            "SECRET UNLOCKED",0x44e5c1);
+            "SECRET UNLOCKED",KD_ACCENT);
 
         draw_text(140,116,
             "I used to be a dictionary.",
-            0xdce8e4);
+            KD_TEXT);
 
         draw_text(180,140,
             "Now look at me.",
-            0xdce8e4);
+            KD_TEXT);
 
         draw_text(180,176,
             "- Dementedwha1e",
-            0x44e5c1);
+            KD_ACCENT);
 
         draw_text(152,208,
             "Tap anywhere to dismiss",
-            0xaab9c8);
+            KD_MUTED);
 
         return;
     }
@@ -386,17 +386,17 @@ static void settings_storage(void)
 
         draw_text(12,65,
             "Storage readings unavailable.",
-            0xef5555);
+            KD_ERROR);
 
         draw_text(12,95,
             "Check SD card mount.",
-            0xaab9c8);
+            KD_MUTED);
 
         return;
     }
 
     draw_text(12,50,
-        "SD CARD | FAT32",0x44e5c1);
+        "SD CARD | FAT32",KD_ACCENT);
 
     int values[3]={total,used,available};
 
@@ -408,14 +408,14 @@ static void settings_storage(void)
 
         int y=80+i*24;
 
-        draw_text(12,y,labels[i],0xdce8e4);
+        draw_text(12,y,labels[i],KD_TEXT);
 
         settings_number(values[i],num);
 
-        draw_text(180,y,num,0x44e5c1);
+        draw_text(180,y,num,KD_ACCENT);
 
         draw_text(180+file_len(num)*8,y,
-            " MiB",0x44e5c1);
+            " MiB",KD_ACCENT);
     }
 
     int percent=calc_divide(used*100,total);
@@ -424,15 +424,15 @@ static void settings_storage(void)
     if(used>0 && fill<2)
         fill=2;
 
-    u32 color=0x44e5c1;
+    u32 color=KD_ACCENT;
 
     if(percent>=90)
-        color=0xef5555;
+        color=KD_ERROR;
     else if(percent>=75)
-        color=0xe7c36c;
+        color=KD_WARNING;
 
-    rect(12,162,456,22,0x232c36);
-    outline(12,162,456,22,0x5a6e82);
+    rect(12,162,456,22,KD_PANEL);
+    outline(12,162,456,22,KD_CONTROL_BORDER);
 
     if(fill>0)
         rect(14,164,fill,18,color);
@@ -452,7 +452,7 @@ static void settings_storage(void)
     }
 
     draw_text(12,236,
-        "Mount: /tmp/sdcard",0xaab9c8);
+        "Mount: /tmp/sdcard",KD_MUTED);
 }
 
 /* Game record management */
@@ -465,11 +465,11 @@ static void settings_records(void)
 
         draw_text(12,65,
             "Erase all saved high scores?",
-            0xef5555);
+            KD_ERROR);
 
         draw_text(12,90,
             "This cannot be undone.",
-            0xdce8e4);
+            KD_TEXT);
 
         settings_button(
             12,150,222,45,"CANCEL");
@@ -481,7 +481,7 @@ static void settings_records(void)
 
         draw_text(12,65,
             "Persistent game records",
-            0xdce8e4);
+            KD_TEXT);
 
         settings_button(
             100,130,280,48,

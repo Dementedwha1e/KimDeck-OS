@@ -296,41 +296,41 @@ static void note_button(
     const char *label,u32 color)
 {
     rect(x,y,w,h,color);
-    outline(x,y,w,h,0x5a6e82);
+    outline(x,y,w,h,KD_CONTROL_BORDER);
 
     draw_text(
         x+(w-file_len(label)*8)/2,
         y+(h-16)/2,
-        label,0xffffff);
+        label,KD_WHITE);
 }
 
 static void note_list_draw(void)
 {
-    rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
     draw_text(12,11,
-        "KIMDECK | Saved Notes",0x44e5c1);
+        "KIMDECK | Saved Notes",KD_ACCENT);
 
     note_button(
-        390,5,80,28,"BACK",0x232c36);
+        390,5,80,28,"BACK",KD_PANEL);
 
     if(note_list_error)
         draw_text(12,42,
-            "Unable to open note",0xef5555);
+            "Unable to open note",KD_ERROR);
     else if(file_truncated)
         draw_text(12,42,
-            "128 notes maximum",0xe7c36c);
+            "128 notes maximum",KD_WARNING);
     else if(file_error)
         draw_text(12,42,
-            "Directory read error",0xef5555);
+            "Directory read error",KD_ERROR);
     else
         draw_text(12,42,
-            "/Documents/Notes",0xaab9c8);
+            "/Documents/Notes",KD_MUTED);
 
     if(!file_count && !file_error)
         draw_text(12,75,
-            "No saved notes",0xaab9c8);
+            "No saved notes",KD_MUTED);
 
     for(int row=0;row<FILE_ROWS;row++){
 
@@ -343,23 +343,23 @@ static void note_list_draw(void)
 
         rect(12,y,456,24,
             index==file_selected?
-            0x3c5f8c:0x232c36);
+            KD_NAV:KD_PANEL);
 
         draw_text(24,y+4,
-            file_names[index],0xffffff);
+            file_names[index],KD_WHITE);
     }
 
     note_button(12,233,108,30,
-        "UP",0x232c36);
+        "UP",KD_PANEL);
 
     note_button(128,233,108,30,
-        "DOWN",0x232c36);
+        "DOWN",KD_PANEL);
 
     note_button(244,233,108,30,
-        "OPEN",0x235c53);
+        "OPEN",KD_NAV);
 
     note_button(360,233,108,30,
-        "DELETE",0x63343b);
+        "DELETE",KD_DANGER);
 }
 
 static void note_begin_delete(const char *name)
@@ -375,39 +375,39 @@ static void note_begin_delete(const char *name)
 
 static void note_confirm_draw(void)
 {
-    rect(0,0,480,272,0x12161c);
+    rect(0,0,480,272,KD_BG);
 
-    rect(30,40,420,192,0x1c242e);
-    outline(30,40,420,192,0xef5555);
+    rect(30,40,420,192,KD_HEADER);
+    outline(30,40,420,192,KD_ERROR);
 
     draw_text(192,60,
-        "DELETE NOTE?",0xef5555);
+        "DELETE NOTE?",KD_ERROR);
 
     const char *name=note_delete_path+NOTE_PREFIX;
 
     draw_text(
         (480-file_len(name)*8)/2,
-        96,name,0xffffff);
+        96,name,KD_WHITE);
 
     draw_text(152,125,
-        "This cannot be undone.",0xaab9c8);
+        "This cannot be undone.",KD_MUTED);
 
     if(note_list_error)
         draw_text(188,148,
-            "Delete failed",0xef5555);
+            "Delete failed",KD_ERROR);
     else if(note_dirty &&
             file_compare(note_path,
                          note_delete_path)==0)
         draw_text(112,148,
-            "Unsaved edits will be lost.",0xe7c36c);
+            "Unsaved edits will be lost.",KD_WARNING);
 
     note_button(
         48,176,182,36,
-        "CANCEL",0x232c36);
+        "CANCEL",KD_PANEL);
 
     note_button(
         250,176,182,36,
-        "DELETE",0x63343b);
+        "DELETE",KD_DANGER);
 }
 
 static void note_delete_selected(void)
@@ -556,38 +556,38 @@ static void note_rename_accept(void)
 
 static void note_rename_draw(void)
 {
-    rect(0,0,480,272,0x12161c);
-    rect(30,40,420,192,0x1c242e);
-    outline(30,40,420,192,0x44e5c1);
+    rect(0,0,480,272,KD_BG);
+    rect(30,40,420,192,KD_HEADER);
+    outline(30,40,420,192,KD_ACCENT);
 
     draw_text(160,60,
-        "RENAME NOTE",0x44e5c1);
+        "RENAME NOTE",KD_ACCENT);
 
-    rect(48,96,384,30,0x192027);
-    outline(48,96,384,30,0x5a6e82);
+    rect(48,96,384,30,KD_INSET);
+    outline(48,96,384,30,KD_CONTROL_BORDER);
 
     draw_text(56,103,
-        note_rename_name,0xffffff);
+        note_rename_name,KD_WHITE);
 
     draw_text(390,103,
-        ".txt",0xaab9c8);
+        ".txt",KD_MUTED);
 
     rect(56+file_len(note_rename_name)*8,
-        103,2,16,0x44e5c1);
+        103,2,16,KD_ACCENT);
 
     if(note_rename_error)
         draw_text(56,136,
-            note_rename_error,0xef5555);
+            note_rename_error,KD_ERROR);
     else
         draw_text(56,136,
             "CLEAR: Erase | ENTER: Save",
-            0xaab9c8);
+            KD_MUTED);
 
     note_button(48,176,182,36,
-        "CANCEL",0x232c36);
+        "CANCEL",KD_PANEL);
 
     note_button(250,176,182,36,
-        "RENAME",0x235c53);
+        "RENAME",KD_NAV);
 }
 
 /* Draw Notes interface */
@@ -607,24 +607,24 @@ static void note_draw(void)
         note_confirm_draw();
         return;
     }
-    rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
-    draw_text(12,11,"KIMDECK | Notes",0x44e5c1);
+    draw_text(12,11,"KIMDECK | Notes",KD_ACCENT);
 
-    rect(390,5,80,28,0x3c5f8c);
-    draw_text(414,11,"HOME",0xffffff);
+    rect(390,5,80,28,KD_NAV);
+    draw_text(414,11,"HOME",KD_WHITE);
 
-    rect(8,63,464,166,0x192027);
+    rect(8,63,464,166,KD_INSET);
 
-    rect(8,39,464,22,0x232c36);
+    rect(8,39,464,22,KD_PANEL);
 
     if(note_path[0])
-        draw_text(12,42,note_path+NOTE_PREFIX,0x44e5c1);
+        draw_text(12,42,note_path+NOTE_PREFIX,KD_ACCENT);
     else
-        draw_text(12,42,"Untitled note",0x44e5c1);
+        draw_text(12,42,"Untitled note",KD_ACCENT);
 
-    draw_text(408,42,"EDIT",0xaab9c8);
+    draw_text(408,42,"EDIT",KD_MUTED);
 
     int cursor_row,cursor_col;
 
@@ -654,7 +654,7 @@ static void note_draw(void)
                 draw_char(
                     16+col*8,
                     65+(row-note_scroll)*16,
-                    c,0xe4e8ed);
+                    c,KD_TEXT);
             }
 
             col++;
@@ -672,30 +672,30 @@ static void note_draw(void)
     rect(
         16+cursor_col*8,
         65+(cursor_row-note_scroll)*16,
-        2,16,0x44e5c1);
+        2,16,KD_ACCENT);
 
 
     note_button(12,237,80,27,
-        "NEW",0x232c36);
+        "NEW",KD_PANEL);
 
     note_button(98,237,80,27,
-        "OPEN",0x232c36);
+        "OPEN",KD_PANEL);
 
     note_button(184,237,80,27,
-        "SAVE",0x235c53);
+        "SAVE",KD_NAV);
 
     note_button(270,237,80,27,
         "DELETE",note_path[0]?
-        0x63343b:0x232c36);
+        KD_DANGER:KD_PANEL);
 
     if(note_status==1)
-        draw_text(360,242,"Saved",0x44e5c1);
+        draw_text(360,242,"Saved",KD_ACCENT);
     else if(note_status==-1)
-        draw_text(360,242,"Save failed",0xff7777);
+        draw_text(360,242,"Save failed",KD_ERROR_TEXT);
     else if(note_dirty)
-        draw_text(360,242,"Unsaved",0xe7c36c);
+        draw_text(360,242,"Unsaved",KD_WARNING);
     else
-        draw_text(360,242,"Ready",0xaab9c8);
+        draw_text(360,242,"Ready",KD_MUTED);
 
 }
 

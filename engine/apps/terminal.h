@@ -254,14 +254,14 @@ static void term_run(void)
 
 static void term_draw(void)
 {
-    rect(0,0,480,272,0x0b1015);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
     draw_text(12,11,
-        "KIMDECK | Terminal",0x44e5c1);
+        "KIMDECK | Terminal",KD_ACCENT);
 
-    rect(390,5,80,28,0x3c5f8c);
-    draw_text(414,11,"HOME",0xffffff);
+    rect(390,5,80,28,KD_NAV);
+    draw_text(414,11,"HOME",KD_WHITE);
 
     int start=term_count-TERM_ROWS-term_scroll;
 
@@ -278,12 +278,12 @@ static void term_draw(void)
         draw_text(
             12,43+row*16,
             term_lines[index],
-            0xdce8e4);
+            KD_TEXT);
     }
 
-    rect(8,207,464,25,0x192027);
+    rect(8,207,464,25,KD_INSET);
 
-    draw_text(12,211,"/ # ",0x44e5c1);
+    draw_text(12,211,"/ # ",KD_ACCENT);
 
     int offset=term_length>50 ?
         term_length-50 : 0;
@@ -291,11 +291,11 @@ static void term_draw(void)
     draw_text(
         44,211,
         term_command+offset,
-        0xffffff);
+        KD_WHITE);
 
     rect(
         44+(term_length-offset)*8,
-        212,2,15,0x44e5c1);
+        212,2,15,KD_ACCENT);
 
     const char *buttons[4]={
         "CLEAR","UP","DOWN","RUN"
@@ -306,15 +306,15 @@ static void term_draw(void)
         int x=12+i*116;
 
         rect(x,237,108,27,
-            i==3?0x235c53:0x232c36);
+            i==3?KD_NAV:KD_PANEL);
 
-        outline(x,237,108,27,0x5a6e82);
+        outline(x,237,108,27,KD_CONTROL_BORDER);
 
         int len=file_len(buttons[i]);
 
         draw_text(
             x+(108-len*8)/2,
-            242,buttons[i],0xffffff);
+            242,buttons[i],KD_WHITE);
     }
 }
 

@@ -65,7 +65,7 @@ static void rollback_button(
 
     } else {
 
-        rect(12,y,456,45,0x192027);
+        rect(12,y,456,45,KD_INSET);
         outline(12,y,456,45,0x354454);
 
         draw_text(
@@ -84,28 +84,28 @@ static void rollback_draw(void)
     int undo=rollback_valid(ROLLBACK_UNDO);
 
     draw_text(12,52,
-        "Manual backup",0xdce8e4);
+        "Manual backup",KD_TEXT);
 
     draw_text(340,52,
         manual?"READY":"NONE",
-        manual?0x44e5c1:0x778899);
+        manual?KD_ACCENT:0x778899);
 
     rollback_button(
         80,"RESTORE BACKUP",manual);
 
     draw_text(12,140,
-        "Undo backup",0xdce8e4);
+        "Undo backup",KD_TEXT);
 
     draw_text(340,140,
         undo?"READY":"NONE",
-        undo?0x44e5c1:0x778899);
+        undo?KD_ACCENT:0x778899);
 
     rollback_button(
         168,"UNDO ROLLBACK",undo);
 
     draw_text(148,240,
         "Personal data preserved",
-        0xaab9c8);
+        KD_MUTED);
 }
 
 /* Restore confirmation */
@@ -119,30 +119,30 @@ static void rollback_confirm_draw(void)
     draw_text(12,65,
         undo?"Undo last rollback?":
              "Restore manual backup?",
-        0x44e5c1);
+        KD_ACCENT);
 
     draw_text(12,95,
         undo?"Restore the preserved executable.":
         recovery_active?"Existing undo will be preserved.":
              "Current executable will be preserved.",
-        0xdce8e4);
+        KD_TEXT);
 
     draw_text(12,119,
         "Documents and saves are untouched.",
-        0xaab9c8);
+        KD_MUTED);
 
     draw_text(12,143,
         "KimDeck will reload automatically.",
-        0xaab9c8);
+        KD_MUTED);
 
     settings_button(
         12,181,222,45,"CANCEL");
 
-    rect(246,181,222,45,0x63343b);
-    outline(246,181,222,45,0x5a6e82);
+    rect(246,181,222,45,KD_DANGER);
+    outline(246,181,222,45,KD_CONTROL_BORDER);
 
     draw_text(329,195,
-        "RESTORE",0xffffff);
+        "RESTORE",KD_WHITE);
 }
 
 static void rollback_touch(int x,int y)
