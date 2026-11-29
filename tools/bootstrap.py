@@ -11,6 +11,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from bootstrap_update import (
+    update_installation, verify_core
+)
+
 from bootstrap_repair import repair_installation
 
 from bootstrap_restore import restore_backup
@@ -401,7 +405,9 @@ def main():
             "backup",
             "verify-backup",
             "restore",
-            "repair"
+            "repair",
+            "update",
+            "verify-core"
         ]
     )
 
@@ -413,6 +419,7 @@ def main():
     )
 
     parser.add_argument("--output")
+    parser.add_argument("--from-package")
 
     args = parser.parse_args()
 
@@ -487,6 +494,43 @@ def main():
         )
 
         repair_installation(
+            package,
+            target,
+            Path(args.output).expanduser(),
+            info,
+            digest,
+            inspect_target,
+            flush
+        )
+
+        return
+
+    if args.command == "verify-core":
+
+        verify_core(package, target, digest)
+
+        return
+
+    if args.command == "update":
+
+        require(
+            args.output,
+            "Update backup output directory required"
+        )
+
+        require(
+            args.from_package,
+            "Current package required"
+        )
+
+        previous = Path(
+            args.from_package
+        ).expanduser().resolve(strict=True)
+
+        verify_package(previous)
+
+        update_installation(
+            previous,
             package,
             target,
             Path(args.output).expanduser(),
