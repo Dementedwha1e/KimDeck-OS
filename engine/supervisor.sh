@@ -35,7 +35,31 @@ do
             if [ "$RESULT" = "10" ]; then
                 /bin/poweroff
             else
+                LCD=/sys/class/lcd/ili9322_lcd/lcd_power
+                BL=/sys/class/backlight/stmp3xxx-bl/brightness
+                TESTLOG=$ROOT/system/reboot-test.log
+
+                echo "Warm reboot experiment" >> "$TESTLOG"
+                cat "$LCD" "$BL" >> "$TESTLOG" 2>&1
+
+                OLD_BL=$(cat "$BL")
+
+                echo 0 > "$BL"
+                sleep 1
+
+                echo 4 > "$LCD"
+                sleep 2
+
+                echo "After LCD power-down:" >> "$TESTLOG"
+                cat "$LCD" "$BL" >> "$TESTLOG" 2>&1
+
+                sync
                 /bin/reboot
+
+                sleep 5
+
+                echo 1 > "$LCD"
+                echo "$OLD_BL" > "$BL"
             fi
 
             sleep 5

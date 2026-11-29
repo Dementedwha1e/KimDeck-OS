@@ -37,7 +37,7 @@ static void power_draw(void)
             power_pending==10?
             "Shut down KimDeck?":
             power_pending==11?
-            "Restart KimDeck?":
+            "Reboot Linux system?":
             "Reload KimDeck launcher?";
 
         draw_text(12,65,message,0x44e5c1);
@@ -58,10 +58,8 @@ static void power_draw(void)
     settings_button(
         12,52,456,55,"SHUTDOWN");
 
-    rect(12,122,456,55,0x192027);
-
-draw_text(108,141,
-    "Restart unavailable",0x778899);
+    settings_button(
+        12,122,456,55,"REBOOT SYSTEM");
 
     settings_button(
         12,192,456,55,"RELOAD LAUNCHER");
@@ -84,6 +82,9 @@ static void power_touch(int x,int y)
 
         if(y>=52 && y<107)
             power_pending=POWER_SHUTDOWN;
+
+        else if(y>=122 && y<177)
+            power_pending=POWER_REBOOT;
 
         else if(y>=192 && y<247)
             power_pending=POWER_RELOAD;
