@@ -13,18 +13,18 @@
 - [x] Performance assessment
 - [x] Final hardware regression
 
-### v1.0 - First Stable Release / KimDeck Bootstrap
+### v1.0 - First Stable Release / KimDeck Bootstrap: COMPLETE
 
-- [ ] Installation dependency audit
-- [ ] Source and distribution cleanup
-- [ ] Self-contained SD installation package
-- [ ] KimDeck Bootstrap installation utility
-- [ ] Installation safeguards and verification
-- [ ] Fresh SD installation on Unit 001
-- [ ] Installation and recovery documentation
-- [ ] Full hardware regression testing
-- [ ] Verified stable release backup
-- [ ] GitHub distribution
+- [x] Installation dependency audit
+- [x] Source and distribution cleanup
+- [x] Self-contained SD installation package
+- [x] KimDeck Bootstrap installation utility
+- [x] Installation safeguards and verification
+- [x] Fresh SD installation on Unit 001
+- [x] Installation and recovery documentation
+- [x] Full hardware regression testing
+- [x] Verified stable release backup
+- [x] GitHub distribution
 
 V1.0 Stable targets the verified Unit 001 hardware
 configuration. Factory-device injection is not a
@@ -42,6 +42,17 @@ stable release requirement.
 
 Branch: experimental/factory-injector
 
+Virtual Lab research:
+
+- [ ] Investigate original firmware boot behavior
+- [ ] Reconstruct isolated factory userspace
+- [ ] Investigate compatible ARM emulation
+- [ ] Test experimental installation workflows
+- [ ] Preserve original firmware images and checksums
+
+Exact STMP378X hardware emulation and factory
+installation remain unverified.
+
 Factory compatibility remains unverified until
 tested on untouched hardware. This experimental
 offshoot does not block v1.0 stable or v1.1a.
@@ -55,6 +66,7 @@ are planned for either distribution.
 - v1.1b: Microphone and game audio
 - v1.1c: Native Piano application
 - v1.1d: Classic DOOM port
+- v1.1e: Full RAM mode and SD hot swapping
 - v1.2: ESP32 wireless integration
 - v1.3: Meshtastic and modular expansion
 
@@ -144,6 +156,18 @@ require verified backups and a recovery procedure.
 - [ ] Physical keyboard controls
 - [ ] Performance testing
 
+## v1.1e - RAM Mode and Storage Independence
+
+- [ ] Full RAM-resident interface
+- [ ] Storage-independent applications
+- [ ] Temporary RAM workspace
+- [ ] Protect unsaved RAM data
+- [ ] Dynamic external SD detection
+- [ ] Verified SD remounting
+- [ ] Repeated SD hot swapping
+- [ ] RAM resource assessment
+- [ ] Improved SD usage display and units
+
 ## v1.2 - Wireless Expansion
 - [ ] ESP32 integration
 - [ ] Wi-Fi connectivity
@@ -161,7 +185,7 @@ require verified backups and a recovery procedure.
 - [x] Verify safe SD card unmounting
 - [ ] Establish internal firmware backup procedure
 - [ ] Establish internal firmware restoration procedure
-- [ ] Verify physical reset button behavior
+- [x] Verify physical reset button behavior
 - [ ] Investigate intermittent SD write failures
 - [x] Extended warm reboot stability testing
 - [ ] Verify factory recovery procedure

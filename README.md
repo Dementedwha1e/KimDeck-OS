@@ -1,8 +1,8 @@
 # KimDeck OS
 
-## Current release: v0.9.5
+## Current release: v1.0
 
-**Identity and Appearance**
+**First Stable Release / KimDeck Bootstrap**
 
 KimDeck OS is a lightweight native operating environment
 for the GD7200M, running on the original Linux kernel.
@@ -23,12 +23,13 @@ for the GD7200M, running on the original Linux kernel.
 | Processor | ARM926EJ-S / STMP378X |
 | Physical RAM | 32 MiB |
 | Kernel-visible RAM | 29068 KiB |
-| Free RAM during assessment | 19404 KiB |
-| Engine executable | 63312 bytes |
+| Free RAM during assessment | 19432 KiB |
+| Engine executable | 63304 bytes |
 | Reported engine RSS | 64 KiB |
 | Shared library memory | 0 KiB |
-| Feature regression checks | 80/80 passed |
-| Final regression checks | 55/55 passed |
+| Bootstrap validation | 88/88 passed |
+| Hardware and application regression | 55/55 passed |
+| Cumulative validation checks | 190/190 passed |
 
 Memory results represent a single runtime assessment,
 not peak resource consumption.
@@ -50,10 +51,6 @@ a standalone Linux pocket computer.
 
 The project is also a learning experience in reverse
 engineering, embedded Linux, C programming and electronics.
-
-## Current Version
-
-v0.9.4 - System Maintenance and Recovery Update
 
 ## Hardware
 
@@ -115,6 +112,50 @@ v0.9.4 - System Maintenance and Recovery Update
 - Original keyboard symbol mappings
 - Touchscreen navigation
 
+## KimDeck Bootstrap
+
+V1.0 introduces a host-side Python installation and
+maintenance utility for verified FAT32 removable storage.
+
+Supported operations:
+
+- Package verification and installation planning.
+- Clean installation.
+- Complete file-level backup and restoration.
+- Verified system repair.
+- Verified updates with automatic fallback rotation.
+- Interrupted-operation detection.
+- Legacy ARM executable validation.
+- Target-device and filesystem safeguards.
+
+Build a clean installation package using a verified
+v0.9.5 release archive:
+
+    ./tools/build-package.sh ARCHIVE.tar OUTPUT_DIRECTORY
+
+Inspect available Bootstrap commands:
+
+    ./tools/bootstrap.py --help
+
+Verify a distribution:
+
+    ./tools/bootstrap.py verify-package PACKAGE
+
+Plan an installation:
+
+    ./tools/bootstrap.py plan PACKAGE MOUNTPOINT
+
+Install onto an empty, verified FAT32 target:
+
+    ./tools/bootstrap.py install PACKAGE MOUNTPOINT
+
+Bootstrap does not format storage or install internal
+firmware. Backups preserve files and directories, not
+raw disk sectors or partition tables.
+
+See docs/V1.0-RELEASE.md for validation results,
+recovery details and known limitations.
+
 ## Known Limitations
 
 - Battery percentage is estimated from voltage.
@@ -123,8 +164,11 @@ v0.9.4 - System Maintenance and Recovery Update
 - Notes have an 8 KiB text buffer.
 - Directory listings are limited to 128 entries.
 - Wireless connectivity is not yet implemented.
-- Power off before physically removing the SD card.
-- Physical hardware reset behavior remains unverified.
+- Power off or use verified Safe SD Removal before removing the SD.
+- Safe SD Removal enters a restricted RAM shutdown interface.
+- Full RAM operation and SD hot swapping are deferred to v1.1.
+- Physical reset successfully reboots Unit 001.
+- Factory reset and internal firmware recovery remain unverified.
 - Recovery requires an intact startup hook, supervisor
   and recovery executable.
 - Factory-device installation is not yet supported.
@@ -168,7 +212,10 @@ Filesystem repairs are never performed automatically.
 
 ## Project Status
 
-Active development toward v1.0.
+V1.0 Stable is validated on GD7200M Unit 001.
+
+Untouched factory-device compatibility remains unverified.
+Experimental factory installation is developed separately.
 
 See ROADMAP.md for planned features and CHANGELOG.md
 for development history.

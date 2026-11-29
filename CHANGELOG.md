@@ -1,5 +1,20 @@
 # KimDeck OS Changelog
 
+## v1.0 - First Stable Release (2026-11-29)
+
+- Introduced KimDeck Bootstrap and clean SD distributions.
+- Added verified installation, backup, restore, repair and updates.
+- Hardened transaction handling and ARM executable validation.
+- Validated clean installation on Unit 001.
+- Completed 190 cumulative validation checks.
+- Verified manual recovery, automatic fallback and safe SD removal.
+- Preserved personal data through migration and recovery.
+- Maintained the previous measured engine memory footprint.
+- Verified physical reset and controlled shutdown behavior.
+- Deferred full RAM operation and hot swapping to v1.1.
+- Separated experimental factory installation from Stable.
+
+
 ## v0.9.5 - Identity and Appearance
 
 Released: 2026-11-29
