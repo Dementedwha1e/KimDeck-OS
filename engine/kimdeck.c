@@ -1,3 +1,5 @@
+#include "version.h"
+
 
 #include "font.h"
 
@@ -162,7 +164,7 @@ static void draw_menu(int selected)
     } else {
 
         draw_text(12,11,
-            "KIMDECK v0.9.3",0x44e5c1);
+            "KIMDECK " KIMDECK_VERSION,0x44e5c1);
     }
     draw_text(340,11,"TOUCH UI",0xaab9c8);
 
@@ -262,7 +264,7 @@ void _start(void)
     if(removal_detect())
         removal_run();
 
-    logmsg("KIMDECK v0.9.3\n");
+    logmsg("KIMDECK " KIMDECK_VERSION "\n");
 
     if(init_fb()<0){
         logmsg("Framebuffer failed\n");
