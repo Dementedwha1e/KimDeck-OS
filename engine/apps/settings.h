@@ -182,7 +182,7 @@ static void settings_main(void)
     }
 
     const char *labels[6]={
-        "System Info","Battery",
+        "System Info / About","Battery",
         "Storage","Game Records",
         "Maintenance","Power"
     };
@@ -275,7 +275,12 @@ static void settings_system(void)
         draw_text(164,224,
             buf,0x44e5c1);
     }
+
+    settings_button(
+        246,244,222,24,"ABOUT KIMDECK");
 }
+
+#include "about.h"
 
 /* Battery information */
 
@@ -520,6 +525,10 @@ static void settings_draw(void)
         case 6:
             power_draw();
             break;
+
+        case 7:
+            about_draw();
+            break;
     }
 }
 
@@ -565,7 +574,11 @@ static int settings_touch(int x,int y)
         if(settings_page==0)
             return 1;
 
-        if(settings_page==5 &&
+        if(settings_page==7){
+
+            settings_page=1;
+
+        } else if(settings_page==5 &&
            maintenance_page!=0){
 
             if(maintenance_page==6 ||
@@ -614,6 +627,15 @@ static int settings_touch(int x,int y)
                     break;
                 }
             }
+        }
+
+    } else if(settings_page==1){
+
+        if(x>=246 && x<468 &&
+           y>=244 && y<268){
+
+            settings_page=7;
+            logmsg("Opened About KimDeck\n");
         }
 
     } else if(settings_page==5){

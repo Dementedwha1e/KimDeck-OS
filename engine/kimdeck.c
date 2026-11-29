@@ -214,6 +214,7 @@ static u32 clock_ms(void);
 static int current_app = -1;
 
 #include "sdk/hardware.h"
+#include "apps/splash.h"
 #include "apps/settings.h"
 #include "apps/terminal.h"
 #include "apps/recovery.h"
@@ -258,7 +259,6 @@ static u32 clock_ms(void)
 }
 
 #include "apps/removal.h"
-#include "apps/splash.h"
 
 void _start(void)
 {
