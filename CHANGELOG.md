@@ -1,5 +1,42 @@
 # KimDeck OS Changelog
 
+## v0.9.3 - Usability and Stability Update
+
+### System
+- Corrected displayed software version.
+- Fixed physical MENU button keycode.
+- Implemented persistent brightness settings.
+- Added safe minimum brightness protection.
+- Implemented battery percentage smoothing.
+- Added live SD card capacity and usage statistics.
+- Fixed warm reboot display corruption through LCD power-down.
+- Restored graphical system reboot controls.
+- Replaced Updates with Maintenance.
+
+### Notes
+- Added saved notes browser.
+- Added opening and editing of existing notes.
+- Added confirmed note deletion.
+- Added tap-to-rename filenames.
+- Added custom filenames for new notes.
+- Added duplicate filename protection.
+- Corrected MENU autosave behavior.
+
+### Reader and Files
+- Added dedicated Reader browsing mode.
+- Filtered Reader listings to supported documents.
+- Added directory-first alphabetical sorting.
+- Added directory listing limit indicator.
+- Corrected Reader file descriptor cleanup.
+
+### Infrastructure
+- Added missing game source dependencies.
+- Archived obsolete SD card development experiments.
+- Organized personal documents into Books and Notes.
+- Removed hardcoded note filename offsets.
+- Established Git development branch workflow.
+
+
 ## v0.9.2a - Keyboard Improvements
 - Added SHIFT and SMBL toggle modes.
 - Added active typing mode indicators.
@@ -39,7 +76,6 @@
 - Developed native games.
 
 ## Known Outstanding Issues
-- Physical MENU button.
-- Warm reboot display corruption.
-- Outdated displayed version number.
-- Clean SD card unmount requires verification.
+- Safe SD card unmount requires verification.
+- Battery percentage remains approximate.
+- Audio interfaces require further investigation.

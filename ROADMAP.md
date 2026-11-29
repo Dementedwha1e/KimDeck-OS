@@ -1,6 +1,6 @@
 # KimDeck OS Development Roadmap
 
-## v0.9.2a - Current Build
+## v0.9.2a - Completed
 - [x] Automatic SD card boot
 - [x] Independent battery operation
 - [x] Native graphical interface
@@ -10,25 +10,41 @@
 - [x] Shutdown controls
 - [x] Local development backup
 
-## v0.9.3 - System Improvements
-- [ ] Correct version numbering
-- [ ] Persistent brightness settings
-- [ ] Live storage statistics
-- [ ] Battery percentage smoothing
-- [ ] Delete saved notes with confirmation
-- [ ] Alphabetical file sorting
-- [ ] Directories displayed before files
-- [ ] Organize SD card filesystem
-- [ ] Organize development source files
+## v0.9.3 - Usability and Stability
+- [x] Correct version numbering
+- [x] Physical MENU button
+- [x] Persistent brightness settings
+- [x] Safe minimum brightness
+- [x] Live storage statistics
+- [x] Battery percentage smoothing
+- [x] Saved notes browser
+- [x] Open and edit saved notes
+- [x] Delete notes with confirmation
+- [x] Tap-to-rename notes
+- [x] Custom note filenames
+- [x] Reader document filtering
+- [x] Alphabetical file sorting
+- [x] Directories displayed before files
+- [x] Organize active SD card filesystem
+- [x] Organize personal documents
+- [x] Restore warm reboot functionality
+- [x] Add Maintenance page
+- [x] Track required game source dependencies
 
 ## v0.9.4 - System Maintenance
-- [ ] Update manager
+- [ ] Maintenance interface
 - [ ] Backup and rollback
-- [ ] Verify safe SD card unmount
+- [ ] Reset system preferences
+- [ ] Safe SD card unmount
+- [ ] System diagnostics and boot log viewer
+- [ ] Investigate physical reset button
+- [ ] Recovery mode
+- [ ] Organize remaining development source files
+- [ ] Standardize build and deployment scripts
 
 ## v0.9.5 - Identity and Appearance
 - [ ] ASCII KIMDECK startup splash
-- [ ] Developed by dementedwha1e credit
+- [ ] Developed by Dementedwha1e credit
 - [ ] Centralized version numbering
 - [ ] kimfetch terminal command
 - [ ] Launcher redesign
@@ -75,9 +91,11 @@
 - [ ] External hardware modules
 - [ ] GPS experiments
 
-## Outstanding Bugs
-- [ ] Physical MENU button
-- [ ] Warm reboot display corruption
+## Outstanding Limitations
+- [ ] Verify safe SD card unmounting
+- [ ] Extended warm reboot stability testing
+- [ ] Verify factory recovery procedure
+- [ ] Inspect power button and rear shell alignment
 
 ## Long-Term Goals
 - Native application SDK
@@ -89,4 +107,4 @@
 All future features are subject to hardware limitations
 and successful driver testing.
 
-Developed by dementedwha1e.
+Developed by Dementedwha1e.

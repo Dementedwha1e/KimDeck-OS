@@ -3,7 +3,7 @@
 A custom embedded Linux operating environment built for
 the Kim Tu Dien GD7200M electronic dictionary.
 
-Developed by dementedwha1e.
+Developed by Dementedwha1e.
 
 ## About
 
@@ -16,7 +16,7 @@ engineering, embedded Linux, C programming and electronics.
 
 ## Current Version
 
-v0.9.2a - Development build
+v0.9.3 - Usability and Stability Update
 
 ## Hardware
 
@@ -30,28 +30,50 @@ v0.9.2a - Development build
 
 ## Features
 
+### System
 - Automatic SD card startup
 - Custom framebuffer graphical interface
 - Native command terminal
-- Notes and text reader
+- Startup supervisor and crash recovery
+- Physical MENU navigation
+- System shutdown and warm reboot
+- Launcher reload
+- Persistent screen brightness
+- Safe minimum brightness protection
+- Smoothed battery percentage estimates
+- Live SD card storage statistics
+
+### Applications
+- Notes with saving, opening and editing
+- Tap-to-rename note filenames
+- Note deletion with confirmation
+- Plain text document reader
+- Reader file compatibility filtering
 - Calculator
-- File browser
-- Snake, Minesweeper and 2048
+- File browser with directory-first alphabetical sorting
+
+### Games
+- Snake
+- Minesweeper
+- 2048
 - External game support
 - Persistent game records
-- Battery monitoring
-- Adjustable brightness
-- Physical keyboard symbol support
-- Shutdown controls
-- Crash recovery and fallback
 
-## Known Issues
+### Input
+- Original physical keyboard
+- SHIFT and SMBL toggle modes
+- Original keyboard symbol mappings
+- Touchscreen navigation
 
-- Physical MENU button is not functional.
-- Warm reboot causes display corruption.
-- Displayed version number is outdated.
-- Battery percentage is approximate.
+## Known Limitations
+
+- Battery percentage is estimated from voltage.
 - Audio support is not yet implemented.
+- Reader currently supports plain text documents.
+- Notes have an 8 KiB text buffer.
+- Directory listings are limited to 128 entries.
+- Wireless connectivity is not yet implemented.
+- Safe SD card unmounting from within KimDeck is pending.
 
 ## Development
 
@@ -59,6 +81,8 @@ KimDeck is written primarily in C and uses the
 original Linux 2.6.30 kernel.
 
 The original internal firmware remains intact.
+KimDeck runs from the SD card using a custom startup
+hook and native ARM executable.
 
 ## Project Status
 
@@ -69,6 +93,6 @@ for development history.
 
 ## Developer
 
-dementedwha1e
+Dementedwha1e
 
 KimDeck 001 - One of One.
