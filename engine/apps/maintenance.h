@@ -30,6 +30,312 @@ static int maintenance_readable(const char *path)
     return 1;
 }
 
+
+#define MAINT_BACKUP \
+    "/tmp/sdcard/KimDeck/backups/kimdeck.manual"
+
+#define MAINT_BACKUP_TEMP \
+    "/tmp/sdcard/KimDeck/backups/kimdeck.manual.new"
+
+static unsigned char maintenance_copy_buffer[4096];
+static unsigned char maintenance_verify_buffer[4096];
+
+static int maintenance_action_status=0;
+
+/* Read a complete chunk or stop at EOF */
+
+
+static const char *maintenance_backup_stage="Unknown";
+static int maintenance_backup_errno=0;
+
+/* Read a chunk while preserving Linux error codes */
+
+static int maintenance_read_chunk(
+    int fd,unsigned char *buf,int size)
+{
+    int total=0;
+
+    while(total<size){
+
+        int n=call3(
+            3,fd,(int)(buf+total),size-total);
+
+        if(n==-4)
+            continue;
+
+        if(n<0)
+            return n;
+
+        if(n==0)
+            break;
+
+        total+=n;
+    }
+
+    return total;
+}
+
+/* Back up the running executable with diagnostics */
+
+static int maintenance_backup_running(void)
+{
+    int src=-1;
+    int dst=-1;
+    int result=-1;
+    int created=0;
+    int total=0;
+    int rc=0;
+
+    maintenance_backup_errno=0;
+
+    maintenance_backup_stage="Open /proc/self/exe";
+
+    src=call3(5,(int)"/proc/self/exe",0,0);
+
+    if(src<0){
+        rc=src;
+        goto done;
+    }
+
+    maintenance_backup_stage="Create temporary backup";
+
+    dst=call3(
+        5,(int)MAINT_BACKUP_TEMP,0xc1,0644);
+
+    if(dst<0){
+        rc=dst;
+        goto done;
+    }
+
+    created=1;
+
+    for(;;){
+
+        maintenance_backup_stage="Read running executable";
+
+        int n=maintenance_read_chunk(
+            src,maintenance_copy_buffer,4096);
+
+        if(n<0){
+            rc=n;
+            goto done;
+        }
+
+        if(n==0)
+            break;
+
+        total+=n;
+
+        maintenance_backup_stage="Check executable size";
+
+        if(total>4194304)
+            goto done;
+
+        int written=0;
+
+        maintenance_backup_stage="Write temporary backup";
+
+        while(written<n){
+
+            int w=call3(
+                4,dst,
+                (int)(maintenance_copy_buffer+written),
+                n-written);
+
+            if(w==-4)
+                continue;
+
+            if(w<=0){
+                rc=w;
+                goto done;
+            }
+
+            written+=w;
+        }
+    }
+
+    maintenance_backup_stage="Check backup size";
+
+    if(total==0)
+        goto done;
+
+    maintenance_backup_stage="Flush backup to SD";
+
+    rc=storage_sync(dst);
+
+    if(rc<0)
+        goto done;
+
+    maintenance_backup_stage="Close temporary backup";
+
+    rc=call3(6,dst,0,0);
+    dst=-1;
+
+    if(rc<0)
+        goto done;
+
+    maintenance_backup_stage="Close source executable";
+
+    rc=call3(6,src,0,0);
+    src=-1;
+
+    if(rc<0)
+        goto done;
+
+    maintenance_backup_stage="Reopen source executable";
+
+    src=call3(5,(int)"/proc/self/exe",0,0);
+
+    if(src<0){
+        rc=src;
+        goto done;
+    }
+
+    maintenance_backup_stage="Reopen temporary backup";
+
+    dst=call3(
+        5,(int)MAINT_BACKUP_TEMP,0,0);
+
+    if(dst<0){
+        rc=dst;
+        goto done;
+    }
+
+    int verified=0;
+
+    for(;;){
+
+        maintenance_backup_stage="Read source for verification";
+
+        int a=maintenance_read_chunk(
+            src,maintenance_copy_buffer,4096);
+
+        if(a<0){
+            rc=a;
+            goto done;
+        }
+
+        maintenance_backup_stage="Read backup for verification";
+
+        int b=maintenance_read_chunk(
+            dst,maintenance_verify_buffer,4096);
+
+        if(b<0){
+            rc=b;
+            goto done;
+        }
+
+        maintenance_backup_stage="Compare backup contents";
+
+        rc=0;
+
+        if(a!=b){
+
+            char num[12];
+
+            logmsg("Verification length mismatch at byte ");
+            settings_number(verified,num);
+            logmsg(num);
+
+            logmsg(" | Source chunk: ");
+            settings_number(a,num);
+            logmsg(num);
+
+            logmsg(" | Backup chunk: ");
+            settings_number(b,num);
+            logmsg(num);
+            logmsg("\n");
+
+            goto done;
+        }
+
+        if(a==0)
+            break;
+
+        for(int i=0;i<a;i++){
+
+            if(maintenance_copy_buffer[i]!=
+               maintenance_verify_buffer[i]){
+
+                char num[12];
+
+                logmsg("Verification content mismatch at byte ");
+                settings_number(verified+i,num);
+                logmsg(num);
+                logmsg("\n");
+
+                goto done;
+            }
+        }
+
+        verified+=a;
+    }
+
+    maintenance_backup_stage="Verify total byte count";
+
+    if(verified!=total)
+        goto done;
+
+    maintenance_backup_stage="Close verified backup";
+
+    rc=call3(6,dst,0,0);
+    dst=-1;
+
+    if(rc<0)
+        goto done;
+
+    maintenance_backup_stage="Install verified backup";
+
+    rc=storage_rename(
+        MAINT_BACKUP_TEMP,MAINT_BACKUP);
+
+    if(rc<0)
+        goto done;
+
+    created=0;
+
+    asm volatile("swi 0x900024"
+        :
+        :
+        : "r0","memory","cc");
+
+    result=0;
+
+done:
+
+    if(src>=0)
+        call3(6,src,0,0);
+
+    if(dst>=0)
+        call3(6,dst,0,0);
+
+    if(created)
+        storage_unlink(MAINT_BACKUP_TEMP);
+
+    if(result<0){
+
+        maintenance_backup_errno=
+            rc<0?-rc:0;
+
+        char num[12];
+
+        settings_number(
+            maintenance_backup_errno,num);
+
+        logmsg("Backup failed: ");
+        logmsg(maintenance_backup_stage);
+        logmsg(" | errno=");
+        logmsg(num);
+        logmsg("\n");
+
+    } else {
+
+        logmsg("Manual backup verified\n");
+    }
+
+    return result;
+}
+
 /* Maintenance menu */
 
 static void maintenance_main(void)
@@ -47,7 +353,7 @@ static void maintenance_main(void)
         int x=12+(i%2)*234;
         int y=52+(i/2)*60;
 
-        if(i<2){
+        if(i<2 || i==2 || i==4){
 
             settings_button(
                 x,y,222,48,labels[i]);
@@ -63,8 +369,8 @@ static void maintenance_main(void)
         }
     }
 
-    draw_text(124,240,
-        "More tools coming soon",0xaab9c8);
+    draw_text(112,240,
+        "Recovery tools in development",0xaab9c8);
 }
 
 /* Diagnostic result */
@@ -296,6 +602,108 @@ static void maintenance_log_draw(void)
     settings_button(324,232,144,30,"REFRESH");
 }
 
+
+/* Backup and preference reset confirmation */
+
+static void maintenance_action_draw(void)
+{
+    int backup=maintenance_page==3;
+
+    settings_header(
+        backup?
+        "KIMDECK | Backup System":
+        "KIMDECK | Reset Settings");
+
+    if(maintenance_action_status==1){
+
+        draw_text(12,65,
+            backup?"Backup successful":
+                   "Settings restored",
+            0x44e5c1);
+
+        draw_text(12,95,
+            backup?"Executable verified byte for byte":
+                   "Brightness restored to LOW",
+            0xdce8e4);
+
+        draw_text(12,119,
+            "Personal data preserved",
+            0xaab9c8);
+
+        settings_button(
+            12,174,456,45,"DONE");
+
+        return;
+    }
+
+    if(maintenance_action_status<0){
+
+        draw_text(12,65,
+            backup?"Backup failed":"Reset failed",
+            0xef5555);
+
+        if(backup){
+
+            char num[12];
+
+            settings_number(
+                maintenance_backup_errno,num);
+
+            draw_text(12,95,
+                "Failed operation:",0xaab9c8);
+
+            draw_text(12,119,
+                maintenance_backup_stage,
+                0xdce8e4);
+
+            draw_text(12,143,
+                "Linux errno:",0xaab9c8);
+
+            draw_text(120,143,
+                num,0xef5555);
+
+        } else {
+
+            draw_text(12,95,
+                "Check brightness and storage",
+                0xaab9c8);
+        }
+
+        settings_button(
+            12,174,456,45,"BACK");
+
+        return;
+    }
+
+    draw_text(12,65,
+        backup?"Back up running KimDeck?":
+               "Restore default preferences?",
+        0x44e5c1);
+
+    draw_text(12,93,
+        backup?"Replaces existing manual backup.":
+               "Screen brightness: LOW",
+        0xdce8e4);
+
+    draw_text(12,117,
+        backup?"Automatic fallback is preserved.":
+               "Personal data will be preserved.",
+        0xaab9c8);
+
+    settings_button(
+        12,174,222,45,"CANCEL");
+
+    rect(246,174,222,45,
+        backup?0x235c53:0x63343b);
+
+    outline(246,174,222,45,0x5a6e82);
+
+    draw_text(
+        backup?333:337,188,
+        backup?"BACKUP":"RESET",
+        0xffffff);
+}
+
 /* Draw selected maintenance screen */
 
 static void maintenance_draw(void)
@@ -305,6 +713,10 @@ static void maintenance_draw(void)
 
     else if(maintenance_page==2)
         maintenance_log_draw();
+
+    else if(maintenance_page==3 ||
+            maintenance_page==4)
+        maintenance_action_draw();
 
     else
         maintenance_main();
@@ -325,6 +737,55 @@ static void maintenance_touch(int x,int y)
 
                 maintenance_page=2;
                 maintenance_load_log();
+            }
+
+        } else if(x>=12 && x<234){
+
+            if(y>=112 && y<160){
+
+                maintenance_page=3;
+                maintenance_action_status=0;
+
+            } else if(y>=172 && y<220){
+
+                maintenance_page=4;
+                maintenance_action_status=0;
+            }
+        }
+
+    } else if(maintenance_page==3 ||
+              maintenance_page==4){
+
+        if(y>=174 && y<219){
+
+            if(maintenance_action_status!=0){
+
+                if(x>=12 && x<468)
+                    maintenance_page=0;
+
+            } else if(x>=12 && x<234){
+
+                maintenance_page=0;
+
+            } else if(x>=246 && x<468){
+
+                int result;
+
+                if(maintenance_page==3){
+
+                    result=maintenance_backup_running();
+
+                } else {
+
+                    result=hw_set_brightness(
+                        HW_MIN_BRIGHTNESS);
+
+                    if(result==0)
+                        settings_error=0;
+                }
+
+                maintenance_action_status=
+                    result==0?1:-1;
             }
         }
 

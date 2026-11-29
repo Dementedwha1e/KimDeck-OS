@@ -38,6 +38,14 @@ static int call3(int n, int a, int b, int c)
         asm volatile("swi 0x900006" : "+r"(r0)
                      : "r"(r1) : "memory","cc");
         break;
+
+    case 19:
+        asm volatile("swi 0x900013" : "+r"(r0)
+                     : "r"(r1), "r"(r2) : "memory","cc");
+        break;
+
+    default:
+        return -38;
     }
     return r0;
 }
