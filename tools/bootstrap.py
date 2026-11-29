@@ -11,6 +11,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from bootstrap_backup import (
+    create_backup, verify_backup
+)
+
 
 FILES = {
     "A254/c0pyme",
@@ -389,7 +393,9 @@ def main():
             "verify-package",
             "plan",
             "install",
-            "verify"
+            "verify",
+            "backup",
+            "verify-backup"
         ]
     )
 
@@ -400,6 +406,8 @@ def main():
         nargs="?"
     )
 
+    parser.add_argument("--output")
+
     args = parser.parse_args()
 
     package = Path(args.package).resolve(strict=True)
@@ -407,6 +415,10 @@ def main():
     print("================================")
     print(" KIMDECK BOOTSTRAP")
     print("================================")
+
+    if args.command == "verify-backup":
+        verify_backup(package, digest)
+        return
 
     manifest = verify_package(package)
 
@@ -425,6 +437,24 @@ def main():
     )
 
     info = inspect_target(target)
+
+    if args.command == "backup":
+
+        require(
+            args.output,
+            "Backup output directory required"
+        )
+
+        create_backup(
+            target,
+            Path(args.output).expanduser(),
+            info,
+            digest,
+            inspect_target,
+            flush
+        )
+
+        return
 
     if args.command == "verify":
         show_target(info)
