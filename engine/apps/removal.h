@@ -38,36 +38,85 @@ static int removal_detect(void)
 
 /* Independent RAM interface */
 
+static char removal_status(void)
+{
+    char status='?';
+
+    int fd=call3(
+        5,(int)"/tmp/kimdeck-removal.state",0,0);
+
+    if(fd<0)
+        return '?';
+
+    if(call3(3,fd,(int)&status,1)!=1)
+        status='?';
+
+    call3(6,fd,0,0);
+
+    return status;
+}
+
 static void removal_draw(void)
 {
+    char status=removal_status();
+
+    int success=status=='1';
+
+    u32 color=success?0x44e5c1:0xef5555;
+
     rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,38,
+        success?0x1c242e:0x302820);
 
     draw_text(12,11,
-        "KIMDECK | RAM MODE :)",
-        0x44e5c1);
+        success?"KIMDECK | SD UNMOUNT :)":
+                "KIMDECK | SD UNMOUNT :(",
+        color);
 
-    draw_text(12,60,
-        "RAM interface operational.",
-        0x44e5c1);
+    if(success){
 
-    draw_text(12,90,
-        "Executable running from /tmp.",
-        0xdce8e4);
+        draw_text(12,65,
+            "SD UNMOUNT VERIFIED",color);
 
-    draw_text(12,120,
-        "Normal KimDeck has exited.",
-        0xdce8e4);
+        draw_text(12,95,
+            "Both SD mounts released.",
+            0xdce8e4);
+
+        draw_text(12,119,
+            "KimDeck is running from RAM.",
+            0xdce8e4);
+
+    } else {
+
+        draw_text(12,65,
+            "SD UNMOUNT FAILED",color);
+
+        const char *reason=
+            status=='2'?"Bind mount release failed.":
+            status=='3'?"Original SD mount release failed.":
+            status=='4'?"Mount verification failed.":
+            status=='5'?"Mount precheck failed.":
+            status=='6'?"Shutdown command returned.":
+                        "Unknown unmount status.";
+
+        draw_text(12,95,reason,0xdce8e4);
+
+        draw_text(12,119,
+            "DO NOT REMOVE SD CARD.",
+            0xe7c36c);
+    }
 
     draw_text(12,155,
-        "SD still mounted. DO NOT REMOVE.",
-        0xe7c36c);
+        "Power off before removing SD.",
+        0xaab9c8);
 
-    rect(12,202,222,48,0x235c53);
-    outline(12,202,222,48,0x44e5c1);
+    rect(12,202,456,48,
+        success?0x235c53:0x63343b);
 
-    draw_text(79,218,
-        "RETURN TO OS",0xffffff);
+    outline(12,202,456,48,color);
+
+    draw_text(208,218,
+        "SHUTDOWN",0xffffff);
 }
 
 /* Standalone touchscreen loop */
@@ -129,14 +178,14 @@ static void removal_run(void)
             int sy=
                 (-39*x-4908*y+19889754)>>16;
 
-            if(sx>=12 && sx<234 &&
+            if(sx>=12 && sx<468 &&
                sy>=202 && sy<250){
 
                 call3(6,touch,0,0);
 
-                logmsg("RAM interface return requested\n");
+                logmsg("RAM shutdown requested\n");
 
-                process_exit(REMOVAL_RETURN);
+                process_exit(10);
             }
         }
     }

@@ -238,10 +238,11 @@ do
         16)
             RAM=/tmp/kimdeck-removal
             RAM_LOG=/tmp/kimdeck-removal.log
+            STATE=/tmp/kimdeck-removal.state
 
-            echo "Preparing RAM interface" >> "$LOG"
+            echo "Preparing SD unmount" >> "$LOG"
 
-            rm -f "$RAM" "$RAM.new"
+            rm -f "$RAM" "$RAM.new" "$STATE"
 
             if cp "$APP" "$RAM.new" &&
                cmp "$APP" "$RAM.new" &&
@@ -249,33 +250,129 @@ do
                mv "$RAM.new" "$RAM"; then
 
                 echo "RAM executable verified" >> "$LOG"
+                echo "Transferring logging to RAM" >> "$LOG"
 
                 sync
 
-                "$RAM" > "$RAM_LOG" 2>&1
+            else
+
+                echo "RAM preparation failed" >> "$LOG"
+
+                FAILURES=0
+                sleep 1
+                continue
+            fi
+
+            # Stop accessing SD-based logs.
+
+            cd /
+            exec </dev/null >"$RAM_LOG" 2>&1
+
+            STATUS=5
+
+            # Confirm the exact mount layout discovered
+            # during the hardware audit.
+
+            if awk '
+                {
+                    split($3,d,":")
+                    if(d[1]==179 && d[2]<32)
+                        sd++
+
+                    if($3=="179:1" &&
+                       $5=="/tmp/sdcard")
+                        bind++
+
+                    if($3=="179:1" &&
+                       $5=="/mnt/mmcdisk")
+                        original++
+                }
+                END {
+                    exit !(sd==2 &&
+                           bind==1 &&
+                           original==1)
+                }
+            ' /proc/self/mountinfo
+            then
+
+                if sync
+                then
+
+                    if /bin/umount /tmp/sdcard
+                    then
+
+                        echo "Bind mount released"
+
+                        if /bin/umount /mnt/mmcdisk
+                        then
+
+                            echo "Original SD mount released"
+
+                            STATUS=4
+
+                            sleep 2
+
+                            if awk '
+                                {
+                                    split($3,d,":")
+                                    if(d[1]==179 &&
+                                       d[2]<32)
+                                        found++
+
+                                    if($5=="/tmp/sdcard" ||
+                                       $5=="/mnt/mmcdisk")
+                                        found++
+                                }
+                                END {
+                                    exit !(NR>0 &&
+                                           found==0)
+                                }
+                            ' /proc/self/mountinfo
+                            then
+                                STATUS=1
+                            fi
+
+                        else
+                            STATUS=3
+                        fi
+
+                    else
+                        STATUS=2
+                    fi
+                fi
+            fi
+
+            echo "Unmount status: $STATUS"
+
+            printf '%s' "$STATUS" > "$STATE"
+
+            cat /proc/self/mountinfo
+
+            # Never relaunch the SD executable after
+            # attempting an actual unmount.
+
+            while true
+            do
+                "$RAM"
 
                 RAM_RESULT=$?
 
-                cat "$RAM_LOG" >> "$LOG"
+                echo "RAM exit: $RAM_RESULT"
 
-                echo "RAM exit code: $RAM_RESULT" >> "$LOG"
+                if [ "$RAM_RESULT" = 10 ]; then
 
-                rm -f "$RAM" "$RAM_LOG"
+                    sync
+                    /bin/poweroff
 
-            else
+                    sleep 5
 
-                echo "RAM interface preparation failed" >> "$LOG"
+                    printf '6' > "$STATE"
 
-                rm -f "$RAM" "$RAM.new"
-            fi
+                else
 
-            echo "Returning to KimDeck" >> "$LOG"
-
-            FAILURES=0
-
-            sync
-            sleep 1
-            continue
+                    sleep 2
+                fi
+            done
             ;;
 
         *)

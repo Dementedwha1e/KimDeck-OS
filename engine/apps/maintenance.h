@@ -701,26 +701,29 @@ static void maintenance_removal_draw(void)
     settings_header("KIMDECK | Safe SD Unmount");
 
     draw_text(12,65,
-        "Start RAM interface test?",
+        "Prepare SD card for removal?",
         0xe7c36c);
 
     draw_text(12,95,
-        "KimDeck will temporarily exit.",
+        "KimDeck will close and flush data.",
         0xdce8e4);
 
     draw_text(12,119,
-        "The SD card will remain mounted.",
+        "Both SD mounts will be released.",
         0xdce8e4);
 
     draw_text(12,143,
-        "Do not remove the SD card.",
+        "Shutdown required before removal.",
         0xe7c36c);
 
-    settings_button(
-        12,181,222,45,"CANCEL");
+    rect(12,230,222,34,0x235c53);
+    outline(12,230,222,34,0x44e5c1);
+
+    draw_text(63,239,
+        "CONFIRM UNMOUNT",0xffffff);
 
     settings_button(
-        246,181,222,45,"TEST RAM");
+        246,230,222,34,"CANCEL");
 }
 
 static void maintenance_draw(void)
@@ -758,15 +761,16 @@ static void maintenance_touch(int x,int y)
 {
     if(maintenance_page==8){
 
-        if(y>=181 && y<226){
+        if(y>=230 && y<264){
 
-            if(x>=12 && x<234){
+            if(x>=246 && x<468){
 
+                logmsg("SD unmount cancelled\n");
                 maintenance_page=0;
 
-            } else if(x>=246 && x<468){
+            } else if(x>=12 && x<234){
 
-                logmsg("RAM interface requested\\n");
+                logmsg("SD unmount requested\n");
 
                 asm volatile("swi 0x900024"
                     :
@@ -802,6 +806,7 @@ static void maintenance_touch(int x,int y)
                   y>=172 && y<220){
 
             maintenance_page=8;
+            logmsg("SD unmount confirmation opened\n");
 
         } else if(x>=12 && x<234){
 
