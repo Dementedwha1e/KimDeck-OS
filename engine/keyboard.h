@@ -5,7 +5,7 @@
 #define KEY_SHIFT 42
 #define KEY_SYMBOL 249
 #define KEY_SAVE 251
-#define KEY_MENU 1239
+#define KEY_MENU 139
 #define KEY_CLEAR 1
 
 struct pollfd {
