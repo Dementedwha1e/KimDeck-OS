@@ -178,7 +178,7 @@ static void settings_system(void)
     settings_header("KIMDECK | System Info");
 
     draw_text(12,48,
-        "Software: KimDeck v0.9.1",
+        "Software: KimDeck v0.9.3",
         0xdce8e4);
 
     draw_text(12,68,

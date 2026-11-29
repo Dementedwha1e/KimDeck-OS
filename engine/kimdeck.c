@@ -144,7 +144,7 @@ static void draw_menu(int selected)
     rect(0,0,W,H,0x12161c);
     rect(0,0,W,38,0x1c242e);
 
-    draw_text(12,11,"KIMDECK v0.9.1",0x44e5c1);
+    draw_text(12,11,"KIMDECK v0.9.3",0x44e5c1);
     draw_text(340,11,"TOUCH UI",0xaab9c8);
 
     for(int i=0;i<6;i++)
@@ -237,7 +237,7 @@ static u32 clock_ms(void)
 
 void _start(void)
 {
-    logmsg("KIMDECK v0.9.1\n");
+    logmsg("KIMDECK v0.9.3\n");
 
     if(init_fb()<0){
         logmsg("Framebuffer failed\n");
