@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from bootstrap_repair import repair_installation
+
 from bootstrap_restore import restore_backup
 
 from bootstrap_backup import (
@@ -398,7 +400,8 @@ def main():
             "verify",
             "backup",
             "verify-backup",
-            "restore"
+            "restore",
+            "repair"
         ]
     )
 
@@ -466,6 +469,25 @@ def main():
         )
 
         create_backup(
+            target,
+            Path(args.output).expanduser(),
+            info,
+            digest,
+            inspect_target,
+            flush
+        )
+
+        return
+
+    if args.command == "repair":
+
+        require(
+            args.output,
+            "Repair backup output directory required"
+        )
+
+        repair_installation(
+            package,
             target,
             Path(args.output).expanduser(),
             info,
