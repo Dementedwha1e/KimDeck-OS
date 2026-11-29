@@ -416,6 +416,9 @@ static void settings_storage(void)
     int percent=calc_divide(used*100,total);
     int fill=calc_divide(percent*452,100);
 
+    if(used>0 && fill<2)
+        fill=2;
+
     u32 color=0x44e5c1;
 
     if(percent>=90)
@@ -429,12 +432,19 @@ static void settings_storage(void)
     if(fill>0)
         rect(14,164,fill,18,color);
 
-    settings_number(percent,num);
+    if(used>0 && percent==0){
 
-    draw_text(12,196,num,color);
+        draw_text(12,196,"<1% used",color);
 
-    draw_text(12+file_len(num)*8,196,
-        "% used",color);
+    } else {
+
+        settings_number(percent,num);
+
+        draw_text(12,196,num,color);
+
+        draw_text(12+file_len(num)*8,196,
+            "% used",color);
+    }
 
     draw_text(12,236,
         "Mount: /tmp/sdcard",0xaab9c8);
@@ -558,7 +568,11 @@ static int settings_touch(int x,int y)
         if(settings_page==5 &&
            maintenance_page!=0){
 
-            maintenance_page=0;
+            if(maintenance_page==6 ||
+               maintenance_page==7)
+                maintenance_page=5;
+            else
+                maintenance_page=0;
 
         } else {
 

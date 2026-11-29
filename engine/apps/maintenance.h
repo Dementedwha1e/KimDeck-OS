@@ -353,7 +353,7 @@ static void maintenance_main(void)
         int x=12+(i%2)*234;
         int y=52+(i/2)*60;
 
-        if(i<2 || i==2 || i==4){
+        if(i<5){
 
             settings_button(
                 x,y,222,48,labels[i]);
@@ -370,7 +370,7 @@ static void maintenance_main(void)
     }
 
     draw_text(112,240,
-        "Recovery tools in development",0xaab9c8);
+        "Rollback TEST BUILD B",0xaab9c8);
 }
 
 /* Diagnostic result */
@@ -704,6 +704,8 @@ static void maintenance_action_draw(void)
         0xffffff);
 }
 
+#include "rollback.h"
+
 /* Draw selected maintenance screen */
 
 static void maintenance_draw(void)
@@ -717,6 +719,13 @@ static void maintenance_draw(void)
     else if(maintenance_page==3 ||
             maintenance_page==4)
         maintenance_action_draw();
+
+    else if(maintenance_page==5)
+        rollback_draw();
+
+    else if(maintenance_page==6 ||
+            maintenance_page==7)
+        rollback_confirm_draw();
 
     else
         maintenance_main();
@@ -739,6 +748,11 @@ static void maintenance_touch(int x,int y)
                 maintenance_load_log();
             }
 
+        } else if(x>=246 && x<468 &&
+                  y>=112 && y<160){
+
+            maintenance_page=5;
+
         } else if(x>=12 && x<234){
 
             if(y>=112 && y<160){
@@ -752,6 +766,11 @@ static void maintenance_touch(int x,int y)
                 maintenance_action_status=0;
             }
         }
+
+    } else if(maintenance_page>=5 &&
+              maintenance_page<=7){
+
+        rollback_touch(x,y);
 
     } else if(maintenance_page==3 ||
               maintenance_page==4){

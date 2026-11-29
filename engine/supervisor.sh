@@ -10,6 +10,92 @@ LOG=$ROOT/system/boot.log
 
 FAILURES=0
 
+
+# Restore a verified executable after KimDeck exits.
+
+restore_system()
+{
+    RESTORE_SOURCE=$1
+    KEEP_UNDO=$2
+
+    PRIMARY=$ROOT/system/kimdeck
+    UNDO=$ROOT/backups/kimdeck.undo
+
+    STAGE=$ROOT/system/kimdeck.restore.new
+    UNDO_STAGE=$ROOT/backups/kimdeck.undo.new
+
+    if ! command -v cmp >/dev/null 2>&1; then
+        echo "Rollback refused: cmp unavailable" >> "$LOG"
+        return 1
+    fi
+
+    if [ "$APP" != "$PRIMARY" ] ||
+       [ ! -s "$PRIMARY" ] ||
+       [ ! -s "$RESTORE_SOURCE" ]; then
+
+        echo "Rollback refused: source or primary unavailable" >> "$LOG"
+        return 1
+    fi
+
+    if [ -e "$STAGE" ] || [ -e "$UNDO_STAGE" ]; then
+        echo "Rollback refused: unfinished staging files" >> "$LOG"
+        return 1
+    fi
+
+    if ! cp "$RESTORE_SOURCE" "$STAGE" ||
+       ! cmp "$RESTORE_SOURCE" "$STAGE"; then
+
+        rm -f "$STAGE"
+        echo "Rollback failed: replacement copy" >> "$LOG"
+        return 1
+    fi
+
+    if [ "$KEEP_UNDO" = 1 ]; then
+
+        if ! cp "$PRIMARY" "$UNDO_STAGE" ||
+           ! cmp "$PRIMARY" "$UNDO_STAGE"; then
+
+            rm -f "$STAGE" "$UNDO_STAGE"
+            echo "Rollback failed: undo copy" >> "$LOG"
+            return 1
+        fi
+
+        sync
+
+        if ! mv -f "$UNDO_STAGE" "$UNDO"; then
+
+            rm -f "$STAGE" "$UNDO_STAGE"
+            echo "Rollback failed: undo install" >> "$LOG"
+            return 1
+        fi
+
+        sync
+    fi
+
+    sync
+
+    if ! mv -f "$STAGE" "$PRIMARY"; then
+
+        rm -f "$STAGE"
+        echo "Rollback failed: primary install" >> "$LOG"
+        return 1
+    fi
+
+    sync
+
+    if ! cmp "$RESTORE_SOURCE" "$PRIMARY"; then
+
+        echo "Rollback failed: installed copy mismatch" >> "$LOG"
+        return 2
+    fi
+
+    echo "System restore verified" >> "$LOG"
+
+    sync
+
+    return 0
+}
+
 echo "KimDeck boot started" > "$LOG"
 
 while true
@@ -68,6 +154,55 @@ do
         12)
             FAILURES=0
             echo "Reload requested" >> "$LOG"
+            sleep 1
+            continue
+            ;;
+
+
+        13|14)
+            echo "System restore requested: $RESULT" >> "$LOG"
+
+            if [ "$RESULT" = "13" ]; then
+
+                restore_system \
+                    "$ROOT/backups/kimdeck.manual" 1
+
+                RESTORE_RESULT=$?
+
+            else
+
+                restore_system \
+                    "$ROOT/backups/kimdeck.undo" 0
+
+                RESTORE_RESULT=$?
+            fi
+
+            if [ "$RESTORE_RESULT" = "0" ]; then
+
+                APP=$ROOT/system/kimdeck
+                FAILURES=0
+
+            elif [ "$RESTORE_RESULT" = "2" ]; then
+
+                if [ -s "$PREVIOUS" ]; then
+
+                    echo "Loading emergency fallback" >> "$LOG"
+                    APP=$PREVIOUS
+                    FAILURES=0
+
+                else
+
+                    echo "Recovery halted: no fallback" >> "$LOG"
+                    sync
+
+                    while true
+                    do
+                        sleep 10
+                    done
+                fi
+            fi
+
+            sync
             sleep 1
             continue
             ;;

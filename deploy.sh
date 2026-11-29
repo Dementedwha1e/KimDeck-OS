@@ -31,6 +31,8 @@ echo "Mount: $SD"
 
 echo "[2/7] Building KimDeck"
 
+sh -n "$ROOT/engine/supervisor.sh"
+
 "$ROOT/build.sh"
 
 echo "[3/7] Backing up current executable"
@@ -46,6 +48,9 @@ BACKUP="$(mktemp -d \
     "$HOME/KimDeck-Backups/deploy-$(date +%Y%m%d-%H%M%S)-XXXXXX")"
 
 cp "$SYS/kimdeck" "$BACKUP/kimdeck"
+cp "$SYS/supervisor.sh" "$BACKUP/supervisor.sh"
+
+cmp "$SYS/supervisor.sh" "$BACKUP/supervisor.sh"
 
 cmp "$SYS/kimdeck" "$BACKUP/kimdeck"
 
@@ -53,13 +58,27 @@ echo "[4/7] Staging new executable"
 
 STAGED="$(mktemp "$SYS/.kimdeck.deploy.XXXXXX")"
 
-trap 'rm -f "$STAGED"' EXIT
+STAGED_SUP=""
+
+trap 'rm -f "$STAGED"; if [ -n "$STAGED_SUP" ]; then rm -f "$STAGED_SUP"; fi' EXIT
+
+STAGED_SUP="$(mktemp "$SYS/.supervisor.deploy.XXXXXX")"
+
+cp "$ROOT/engine/supervisor.sh" "$STAGED_SUP"
+
+cmp "$ROOT/engine/supervisor.sh" "$STAGED_SUP"
 
 cp "$ROOT/engine/kimdeck" "$STAGED"
 
 cmp "$ROOT/engine/kimdeck" "$STAGED"
 
 echo "[5/7] Installing executable"
+
+mv "$STAGED_SUP" "$SYS/supervisor.sh"
+
+sync
+
+cmp "$ROOT/engine/supervisor.sh" "$SYS/supervisor.sh"
 
 mv "$STAGED" "$SYS/kimdeck"
 
@@ -80,4 +99,5 @@ udisksctl unmount -b "$DEVICE"
 echo
 echo "DEPLOYMENT SUCCESSFUL"
 echo "Previous executable: $BACKUP/kimdeck"
+echo "Previous supervisor: $BACKUP/supervisor.sh"
 echo "SD card ready for removal."
