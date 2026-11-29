@@ -235,6 +235,49 @@ do
             continue
             ;;
 
+        16)
+            RAM=/tmp/kimdeck-removal
+            RAM_LOG=/tmp/kimdeck-removal.log
+
+            echo "Preparing RAM interface" >> "$LOG"
+
+            rm -f "$RAM" "$RAM.new"
+
+            if cp "$APP" "$RAM.new" &&
+               cmp "$APP" "$RAM.new" &&
+               chmod 700 "$RAM.new" &&
+               mv "$RAM.new" "$RAM"; then
+
+                echo "RAM executable verified" >> "$LOG"
+
+                sync
+
+                "$RAM" > "$RAM_LOG" 2>&1
+
+                RAM_RESULT=$?
+
+                cat "$RAM_LOG" >> "$LOG"
+
+                echo "RAM exit code: $RAM_RESULT" >> "$LOG"
+
+                rm -f "$RAM" "$RAM_LOG"
+
+            else
+
+                echo "RAM interface preparation failed" >> "$LOG"
+
+                rm -f "$RAM" "$RAM.new"
+            fi
+
+            echo "Returning to KimDeck" >> "$LOG"
+
+            FAILURES=0
+
+            sync
+            sleep 1
+            continue
+            ;;
+
         *)
             FAILURES=$((FAILURES+1))
 

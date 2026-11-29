@@ -255,8 +255,13 @@ static u32 clock_ms(void)
     return (u32)ts.sec*1000+ms;
 }
 
+#include "apps/removal.h"
+
 void _start(void)
 {
+    if(removal_detect())
+        removal_run();
+
     logmsg("KIMDECK v0.9.3\n");
 
     if(init_fb()<0){

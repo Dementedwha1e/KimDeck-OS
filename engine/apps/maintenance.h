@@ -353,24 +353,12 @@ static void maintenance_main(void)
         int x=12+(i%2)*234;
         int y=52+(i/2)*60;
 
-        if(i<5){
-
-            settings_button(
-                x,y,222,48,labels[i]);
-
-        } else {
-
-            rect(x,y,222,48,0x192027);
-            outline(x,y,222,48,0x354454);
-
-            draw_text(
-                x+(222-file_len(labels[i])*8)/2,
-                y+16,labels[i],0x778899);
-        }
+        settings_button(
+            x,y,222,48,labels[i]);
     }
 
     draw_text(112,240,
-        "Rollback TEST BUILD B",0xaab9c8);
+        "Maintenance tools ready",0xaab9c8);
 }
 
 /* Diagnostic result */
@@ -708,8 +696,41 @@ static void maintenance_action_draw(void)
 
 /* Draw selected maintenance screen */
 
+static void maintenance_removal_draw(void)
+{
+    settings_header("KIMDECK | Safe SD Unmount");
+
+    draw_text(12,65,
+        "Start RAM interface test?",
+        0xe7c36c);
+
+    draw_text(12,95,
+        "KimDeck will temporarily exit.",
+        0xdce8e4);
+
+    draw_text(12,119,
+        "The SD card will remain mounted.",
+        0xdce8e4);
+
+    draw_text(12,143,
+        "Do not remove the SD card.",
+        0xe7c36c);
+
+    settings_button(
+        12,181,222,45,"CANCEL");
+
+    settings_button(
+        246,181,222,45,"TEST RAM");
+}
+
 static void maintenance_draw(void)
 {
+    if(maintenance_page==8){
+
+        maintenance_removal_draw();
+        return;
+    }
+
     if(maintenance_page==1)
         maintenance_diagnostics();
 
@@ -735,6 +756,30 @@ static void maintenance_draw(void)
 
 static void maintenance_touch(int x,int y)
 {
+    if(maintenance_page==8){
+
+        if(y>=181 && y<226){
+
+            if(x>=12 && x<234){
+
+                maintenance_page=0;
+
+            } else if(x>=246 && x<468){
+
+                logmsg("RAM interface requested\\n");
+
+                asm volatile("swi 0x900024"
+                    :
+                    :
+                    : "r0","memory","cc");
+
+                process_exit(16);
+            }
+        }
+
+        return;
+    }
+
     if(maintenance_page==0){
 
         if(y>=52 && y<100){
@@ -752,6 +797,11 @@ static void maintenance_touch(int x,int y)
                   y>=112 && y<160){
 
             maintenance_page=5;
+
+        } else if(x>=246 && x<468 &&
+                  y>=172 && y<220){
+
+            maintenance_page=8;
 
         } else if(x>=12 && x<234){
 
