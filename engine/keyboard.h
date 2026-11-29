@@ -257,6 +257,49 @@ static void keyboard_handle(void)
     if(state==0)
         return;
 
+    /* Filename editing */
+
+    if(current_app==0 && note_mode==3){
+
+        int n=file_len(note_rename_name);
+
+        if(code==KEY_MENU){
+
+            note_mode=0;
+
+        } else if(code==KEY_CLEAR){
+
+            note_rename_name[0]=0;
+            note_rename_error=0;
+
+        } else if(code==14){
+
+            if(n>0)
+                note_rename_name[n-1]=0;
+
+            note_rename_error=0;
+
+        } else if(code==28 || code==KEY_SAVE){
+
+            if(state==1)
+                note_rename_accept();
+
+        } else {
+
+            char c=keyboard_character(code);
+
+            if(n<32 && file_note_char(c)){
+
+                note_rename_name[n]=c;
+                note_rename_name[n+1]=0;
+                note_rename_error=0;
+            }
+        }
+
+        keyboard_redraw();
+        return;
+    }
+
     /* MENU navigation */
 
     if(code==KEY_MENU){

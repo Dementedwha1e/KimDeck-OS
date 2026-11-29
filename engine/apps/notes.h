@@ -22,10 +22,15 @@ static int note_mode=0;
 static int note_list_error=0;
 static int note_delete_from=0;
 
+static char note_rename_name[33];
+static const char *note_rename_error=0;
+
 static char note_delete_path[128];
 static char note_load_buffer[NOTE_MAX];
 
 static int storage_unlink(const char *path);
+static int storage_rename(
+    const char *oldpath,const char *newpath);
 
 static void note_new(void)
 {
@@ -435,10 +440,164 @@ static void note_delete_selected(void)
     note_browse();
 }
 
+
+/* Filename editing */
+
+static void note_begin_rename(void)
+{
+    note_rename_error=0;
+    note_rename_name[0]=0;
+
+    if(note_path[0]){
+
+        const char *name=
+            note_path+NOTE_PREFIX;
+
+        int n=file_len(name)-4;
+
+        if(n>32)n=32;
+
+        for(int i=0;i<n;i++)
+            note_rename_name[i]=name[i];
+
+        note_rename_name[n]=0;
+    }
+
+    note_mode=3;
+}
+
+static void note_rename_accept(void)
+{
+    char name[37];
+    char path[128];
+
+    file_copy(name,note_rename_name,37);
+
+    int n=file_len(name);
+
+    file_copy(name+n,".txt",37-n);
+
+    if(note_build_path(name,path)<0){
+        note_rename_error="Invalid filename";
+        return;
+    }
+
+    if(note_path[0] &&
+       file_compare(note_path,path)==0){
+
+        int i=0;
+
+        while(note_path[i] &&
+              note_path[i]==path[i])
+            i++;
+
+        if(note_path[i]!=path[i]){
+            note_rename_error="Use a different name";
+            return;
+        }
+
+        note_mode=0;
+        return;
+    }
+
+    /* Reserve destination without overwriting */
+
+    int fd=call3(5,(int)path,0xc1,0644);
+
+    if(fd<0){
+        note_rename_error=
+            fd==-17?"Name already exists":
+                    "Unable to create file";
+        return;
+    }
+
+    if(call3(6,fd,0,0)<0){
+        storage_unlink(path);
+        note_rename_error="Storage error";
+        return;
+    }
+
+    if(note_path[0]){
+
+        if(storage_rename(note_path,path)<0){
+
+            storage_unlink(path);
+
+            note_rename_error="Rename failed";
+            return;
+        }
+
+        file_copy(note_path,path,128);
+
+    } else {
+
+        /* First save with a custom name */
+
+        file_copy(note_path,path,128);
+
+        if(note_save()<0){
+
+            storage_unlink(path);
+            note_path[0]=0;
+
+            note_rename_error="Save failed";
+            return;
+        }
+    }
+
+    asm volatile("swi 0x900024"
+        :
+        :
+        : "r0","memory","cc");
+
+    note_rename_error=0;
+    note_mode=0;
+}
+
+static void note_rename_draw(void)
+{
+    rect(0,0,480,272,0x12161c);
+    rect(30,40,420,192,0x1c242e);
+    outline(30,40,420,192,0x44e5c1);
+
+    draw_text(160,60,
+        "RENAME NOTE",0x44e5c1);
+
+    rect(48,96,384,30,0x192027);
+    outline(48,96,384,30,0x5a6e82);
+
+    draw_text(56,103,
+        note_rename_name,0xffffff);
+
+    draw_text(390,103,
+        ".txt",0xaab9c8);
+
+    rect(56+file_len(note_rename_name)*8,
+        103,2,16,0x44e5c1);
+
+    if(note_rename_error)
+        draw_text(56,136,
+            note_rename_error,0xef5555);
+    else
+        draw_text(56,136,
+            "CLEAR: Erase | ENTER: Save",
+            0xaab9c8);
+
+    note_button(48,176,182,36,
+        "CANCEL",0x232c36);
+
+    note_button(250,176,182,36,
+        "RENAME",0x235c53);
+}
+
 /* Draw Notes interface */
 
 static void note_draw(void)
 {
+    if(note_mode==3){
+        note_rename_draw();
+        return;
+    }
     if(note_mode==1){
         note_list_draw();
         return;
@@ -458,10 +617,14 @@ static void note_draw(void)
 
     rect(8,63,464,166,0x192027);
 
+    rect(8,39,464,22,0x232c36);
+
     if(note_path[0])
-        draw_text(12,42,note_path+NOTE_PREFIX,0xaab9c8);
+        draw_text(12,42,note_path+NOTE_PREFIX,0x44e5c1);
     else
-        draw_text(12,42,"Untitled note",0xaab9c8);
+        draw_text(12,42,"Untitled note",0x44e5c1);
+
+    draw_text(408,42,"EDIT",0xaab9c8);
 
     int cursor_row,cursor_col;
 
@@ -561,6 +724,21 @@ static void note_test(void)
 
 static int note_touch(int x,int y)
 {
+    if(note_mode==3){
+
+        if(y>=176 && y<212){
+
+            if(x>=48 && x<230)
+                note_mode=0;
+
+            else if(x>=250 && x<432)
+                note_rename_accept();
+
+            note_draw();
+        }
+
+        return 0;
+    }
     /* Deletion confirmation */
 
     if(note_mode==2){
@@ -641,6 +819,16 @@ static int note_touch(int x,int y)
             }
         }
 
+        note_draw();
+        return 0;
+    }
+
+    /* Tap filename to rename */
+
+    if(x>=8 && x<472 &&
+       y>=39 && y<61){
+
+        note_begin_rename();
         note_draw();
         return 0;
     }

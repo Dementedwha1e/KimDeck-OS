@@ -82,27 +82,30 @@ static int file_readable(const char *name)
 
 /* Recognize KimDeck-generated notes */
 
+
+static int file_note_char(int c)
+{
+    return (c>='a' && c<='z') ||
+           (c>='A' && c<='Z') ||
+           (c>='0' && c<='9') ||
+           c==' ' || c=='-' || c=='_';
+}
+
 static int file_note_name(const char *name)
 {
-    if(file_len(name)!=11)
+    int n=file_len(name);
+
+    if(n<5 || n>36 || !file_readable(name))
         return 0;
 
-    if(file_lower(name[0])!='n' ||
-       file_lower(name[1])!='o' ||
-       file_lower(name[2])!='t' ||
-       file_lower(name[3])!='e')
+    if(name[0]==' ' || name[n-5]==' ')
         return 0;
 
-    for(int i=4;i<7;i++)
-        if(name[i]<'0' || name[i]>'9')
+    for(int i=0;i<n-4;i++)
+        if(!file_note_char(name[i]))
             return 0;
 
-    if(name[4]=='0' &&
-       name[5]=='0' &&
-       name[6]=='0')
-        return 0;
-
-    return file_readable(name);
+    return 1;
 }
 
 /* Insert directories first, then files A-Z */

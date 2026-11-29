@@ -155,7 +155,7 @@ static void settings_main(void)
     const char *labels[6]={
         "System Info","Battery",
         "Storage","Game Records",
-        "Updates","Power"
+        "Maintenance","Power"
     };
 
     for(int i=0;i<6;i++){
@@ -475,10 +475,10 @@ static void settings_draw(void)
 
         case 5:
             settings_header(
-                "KIMDECK | Updates");
+                "KIMDECK | Maintenance");
 
             draw_text(12,70,
-                "Coming in v0.8.5",
+                "Coming soon",
                 0xaab9c8);
             break;
 
