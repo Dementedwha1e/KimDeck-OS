@@ -96,97 +96,10 @@ chmod 755 \
 
 echo "[5/7] Validate ARM executables"
 
-python3 - \
+python3 "$ROOT/tools/bootstrap_engine.py" \
     "$SD/KimDeck/system/kimdeck" \
     "$SD/KimDeck/system/kimdeck.previous" \
-    "$SD/KimDeck/backups/kimdeck.manual" <<'PY'
-
-import struct
-import sys
-from pathlib import Path
-
-for name in sys.argv[1:]:
-
-    data = Path(name).read_bytes()
-
-    def require(condition, message):
-        if not condition:
-            raise SystemExit(
-                f"{name}: {message}"
-            )
-
-    require(
-        52 <= len(data) <= 4194304,
-        "Invalid executable size"
-    )
-
-    require(
-        data[:8] == b"\x7fELF\x01\x01\x01\x61",
-        "Invalid legacy ARM ELF header"
-    )
-
-    require(
-        struct.unpack_from("<HH", data, 16)
-        == (2, 40),
-        "Not an ARM executable"
-    )
-
-    require(
-        struct.unpack_from("<I", data, 36)[0] == 2,
-        "Incorrect legacy ELF flags"
-    )
-
-    phoff = struct.unpack_from("<I", data, 28)[0]
-
-    phsize, phnum = struct.unpack_from(
-        "<HH", data, 42
-    )
-
-    require(
-        phsize == 32 and phnum > 0,
-        "Invalid program headers"
-    )
-
-    require(
-        phoff + phsize * phnum <= len(data),
-        "Truncated program headers"
-    )
-
-    loads = 0
-
-    for i in range(phnum):
-
-        fields = struct.unpack_from(
-            "<8I", data,
-            phoff + i * phsize
-        )
-
-        ptype, offset, _, _, filesz, memsz, _, _ = fields
-
-        require(
-            ptype not in (2, 3),
-            "Unexpected dynamic loader dependency"
-        )
-
-        if ptype == 1:
-
-            loads += 1
-
-            require(
-                offset + filesz <= len(data),
-                "Truncated loadable segment"
-            )
-
-            require(
-                filesz <= memsz,
-                "Invalid segment size"
-            )
-
-    require(loads > 0, "No loadable segments")
-
-    print("ARM ELF PASS:", name)
-
-PY
+    "$SD/KimDeck/backups/kimdeck.manual"
 
 echo "[6/7] Generate package metadata"
 

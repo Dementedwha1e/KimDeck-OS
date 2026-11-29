@@ -4,6 +4,8 @@ import tempfile
 
 from pathlib import Path
 
+from bootstrap_engine import validate_engine
+
 from bootstrap_backup import (
     snapshot,
     create_backup,
@@ -57,7 +59,7 @@ def verify_core(package, target, digest):
         print("CORE PASS:", name)
 
     print("ACTIVE SYSTEM VERIFIED")
-    print("Recovery binary versions checked separately.")
+    print("Recovery binaries are not validated by verify-core.")
 
     return installed
 
@@ -94,6 +96,8 @@ def update_installation(
             and entry.get("size", 0) > 0,
             "Missing recovery binary: " + name
         )
+
+        validate_engine(target / name)
 
     expected = dict(original)
 
@@ -242,12 +246,25 @@ def update_installation(
 
         print("UPDATED:", name)
 
-    stage.rmdir()
+    final_expected = dict(expected)
+
+    final_expected[stage.name] = {
+        "type": "directory"
+    }
 
     require(
-        snapshot(target, digest) == expected,
+        snapshot(target, digest) == final_expected,
         "Unexpected installation changes detected"
     )
+
+    flush(target)
+
+    require(
+        inspect_target(target) == info,
+        "Target device changed"
+    )
+
+    stage.rmdir()
 
     flush(target)
 

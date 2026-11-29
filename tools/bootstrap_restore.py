@@ -20,6 +20,14 @@ def restore_backup(
 
     manifest = verify_backup(backup, digest)
 
+    require(
+        not any(
+            name.split("/", 1)[0].casefold().startswith(".kimdeck-")
+            for name in manifest["entries"]
+        ),
+        "Interrupted-state backup cannot be normally restored"
+    )
+
     source = backup / "sd-root"
 
     require(
@@ -152,12 +160,25 @@ def restore_backup(
 
         flush(target)
 
-    stage.rmdir()
+    final_expected = dict(manifest["entries"])
+
+    final_expected[stage.name] = {
+        "type": "directory"
+    }
 
     require(
-        snapshot(target, digest) == manifest["entries"],
+        snapshot(target, digest) == final_expected,
         "Installed restoration mismatch"
     )
+
+    flush(target)
+
+    require(
+        inspect_target(target) == info,
+        "Target device changed"
+    )
+
+    stage.rmdir()
 
     flush(target)
 

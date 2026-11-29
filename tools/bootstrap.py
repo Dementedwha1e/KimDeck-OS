@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from bootstrap_engine import validate_engine, verify_recovery
+
 from bootstrap_update import (
     update_installation, verify_core
 )
@@ -119,10 +121,12 @@ def read_manifest(package):
     return manifest
 
 
-def verify_tree(root, manifest, strict=False):
+def verify_tree(root, manifest, strict=False, stage=None):
 
-    require(root.is_dir(),
-            "Installation directory missing")
+    require(
+        root.is_dir() and not root.is_symlink(),
+        "Installation directory missing or invalid"
+    )
 
     for name in sorted(DIRS):
         p = root / name
@@ -160,13 +164,33 @@ def verify_tree(root, manifest, strict=False):
                 p.relative_to(root).as_posix()
             )
 
+        expected = FILES | DIRS
+
+        if stage is not None:
+
+            require(
+                stage.parent == root
+                and stage.is_dir()
+                and not stage.is_symlink()
+                and not any(stage.iterdir()),
+                "Invalid final staging directory"
+            )
+
+            expected = expected | {stage.name}
+
         require(
-            actual == FILES | DIRS,
+            actual == expected,
             "Unexpected or missing package contents"
         )
 
 
 def verify_package(package):
+    require(
+        (package / "SHA256SUMS").is_file()
+        and not (package / "SHA256SUMS").is_symlink(),
+        "Invalid package manifest"
+    )
+
     manifest = read_manifest(package)
 
     verify_tree(
@@ -174,6 +198,13 @@ def verify_package(package):
         manifest,
         strict=True
     )
+
+    for name in (
+        "KimDeck/system/kimdeck",
+        "KimDeck/system/kimdeck.previous",
+        "KimDeck/backups/kimdeck.manual"
+    ):
+        validate_engine(package / "sd-root" / name)
 
     print("PACKAGE VERIFIED")
 
@@ -191,7 +222,8 @@ def inspect_target(target):
     data = run_json(
         "findmnt", "--json",
         "--mountpoint", str(target),
-        "--output", "SOURCE,TARGET,FSTYPE,OPTIONS"
+        "--submounts",
+        "--output", "SOURCE,TARGET,FSTYPE,OPTIONS,FSROOT"
     )
 
     mounts = data["filesystems"]
@@ -200,6 +232,16 @@ def inspect_target(target):
             "Ambiguous mount")
 
     mount = mounts[0]
+
+    require(
+        not mount.get("children"),
+        "Nested mounts are not allowed"
+    )
+
+    require(
+        mount["fsroot"] == "/",
+        "Expected filesystem root mount"
+    )
 
     require(
         Path(mount["target"]).resolve() == target,
@@ -227,7 +269,7 @@ def inspect_target(target):
         "lsblk", "--json", "--bytes",
         "--nodeps",
         "--output",
-        "PATH,TYPE,RM,TRAN,FSTYPE,FSVER,PKNAME,SIZE",
+        "PATH,TYPE,RM,TRAN,FSTYPE,FSVER,PKNAME,SIZE,UUID,PARTUUID",
         str(device)
     )["blockdevices"][0]
 
@@ -263,6 +305,8 @@ def inspect_target(target):
         "parent": parent["path"],
         "size": info["size"],
         "mount": str(target),
+        "uuid": info.get("uuid"),
+        "partuuid": info.get("partuuid"),
         "identity": (
             target.stat().st_dev,
             device.stat().st_rdev
@@ -377,9 +421,18 @@ def install(package, target, manifest, info):
 
         flush(target)
 
-    stage.rmdir()
+    verify_tree(
+        target, manifest, strict=True, stage=stage
+    )
 
-    verify_tree(target, manifest, strict=True)
+    flush(target)
+
+    require(
+        inspect_target(target) == info,
+        "Target device changed"
+    )
+
+    stage.rmdir()
 
     flush(target)
 
@@ -407,7 +460,8 @@ def main():
             "restore",
             "repair",
             "update",
-            "verify-core"
+            "verify-core",
+            "verify-recovery"
         ]
     )
 
@@ -423,7 +477,31 @@ def main():
 
     args = parser.parse_args()
 
-    package = Path(args.package).resolve(strict=True)
+    if args.command == "backup":
+
+        target = Path(
+            args.target or args.package
+        ).expanduser().resolve(strict=True)
+
+        info = inspect_target(target)
+
+        require(
+            args.output,
+            "Backup output directory required"
+        )
+
+        create_backup(
+            target,
+            Path(args.output).expanduser(),
+            info,
+            digest,
+            inspect_target,
+            flush
+        )
+
+        return
+
+    package = Path(args.package).expanduser().resolve(strict=True)
 
     print("================================")
     print(" KIMDECK BOOTSTRAP")
@@ -468,26 +546,9 @@ def main():
 
     info = inspect_target(target)
 
-    if args.command == "backup":
-
-        require(
-            args.output,
-            "Backup output directory required"
-        )
-
-        create_backup(
-            target,
-            Path(args.output).expanduser(),
-            info,
-            digest,
-            inspect_target,
-            flush
-        )
-
-        return
-
     if args.command in (
-        "repair", "update", "verify", "verify-core"
+        "repair", "update", "verify", "verify-core",
+        "verify-recovery"
     ):
 
         pending = sorted(
@@ -520,6 +581,12 @@ def main():
             inspect_target,
             flush
         )
+
+        return
+
+    if args.command == "verify-recovery":
+
+        verify_recovery(target, digest)
 
         return
 

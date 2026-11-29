@@ -21,6 +21,8 @@ def snapshot(root, digest):
 
     entries = {}
 
+    root_device = root.stat().st_dev
+
     for path in sorted(root.rglob("*")):
 
         name = path.relative_to(root).as_posix()
@@ -28,6 +30,11 @@ def snapshot(root, digest):
         require(
             not path.is_symlink(),
             "Symbolic link refused: " + name
+        )
+
+        require(
+            path.stat().st_dev == root_device,
+            "Nested filesystem refused: " + name
         )
 
         if path.is_dir():
@@ -120,7 +127,13 @@ def create_backup(
     )
 
     require(
-        (target / "KimDeck").is_dir(),
+        (target / "KimDeck").is_dir()
+        or any(
+            p.name.casefold().startswith(".kimdeck-")
+            and p.is_dir()
+            and not p.is_symlink()
+            for p in target.iterdir()
+        ),
         "KimDeck installation not found"
     )
 

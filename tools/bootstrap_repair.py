@@ -86,6 +86,17 @@ def repair_installation(
         return
 
     print()
+    required_space = sum(
+        expected[name]["size"]
+        for name in repairs
+    )
+
+    require(
+        shutil.disk_usage(target).free
+        >= required_space + 1048576,
+        "Insufficient repair storage"
+    )
+
     print("Repair package:", package)
     print("Target:", target)
     print("Files requiring repair:", len(repairs))
@@ -190,12 +201,25 @@ def repair_installation(
 
         print("REPAIRED:", name)
 
-    stage.rmdir()
+    final_expected = dict(expected)
+
+    final_expected[stage.name] = {
+        "type": "directory"
+    }
 
     require(
-        snapshot(target, digest) == expected,
+        snapshot(target, digest) == final_expected,
         "Unexpected installation changes detected"
     )
+
+    flush(target)
+
+    require(
+        inspect_target(target) == info,
+        "Target device changed"
+    )
+
+    stage.rmdir()
 
     flush(target)
 
