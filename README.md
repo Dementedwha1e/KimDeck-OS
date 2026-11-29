@@ -16,7 +16,7 @@ engineering, embedded Linux, C programming and electronics.
 
 ## Current Version
 
-v0.9.3 - Usability and Stability Update
+v0.9.4 - System Maintenance and Recovery Update
 
 ## Hardware
 
@@ -42,6 +42,19 @@ v0.9.3 - Usability and Stability Update
 - Safe minimum brightness protection
 - Smoothed battery percentage estimates
 - Live SD card storage statistics
+
+### Maintenance and Recovery
+- Dedicated Maintenance interface
+- Live system diagnostics
+- Boot Log viewer with bounded memory usage
+- Verified manual system backups
+- System rollback and undo
+- Brightness preference reset
+- Automatic fallback after three failed launches
+- Recovery Mode with on-device system restoration
+- RAM-resident Safe SD Unmount
+- Busy filesystem detection and failure warnings
+- Verified release of both external SD mounts
 
 ### Applications
 - Notes with saving, opening and editing
@@ -73,7 +86,11 @@ v0.9.3 - Usability and Stability Update
 - Notes have an 8 KiB text buffer.
 - Directory listings are limited to 128 entries.
 - Wireless connectivity is not yet implemented.
-- Safe SD card unmounting from within KimDeck is pending.
+- Power off before physically removing the SD card.
+- Physical hardware reset behavior remains unverified.
+- Recovery requires an intact startup hook, supervisor
+  and recovery executable.
+- Factory-device installation is not yet supported.
 
 ## Development
 
@@ -83,6 +100,34 @@ original Linux 2.6.30 kernel.
 The original internal firmware remains intact.
 KimDeck runs from the SD card using a custom startup
 hook and native ARM executable.
+
+### Build and Deployment
+
+Build the native ARM executable:
+
+    ./build.sh
+
+Deploy to the mounted SD card:
+
+    ./deploy.sh
+
+After physically reconnecting the SD card,
+verify persistent deployment:
+
+    ./deploy.sh --verify
+
+Deployment includes:
+
+- Legacy ARM ELF validation
+- Read/write mount verification
+- FAT filesystem health checks
+- Available storage checks
+- Verified backups before installation
+- Staged executable and supervisor installation
+- Filesystem synchronization
+- Persistent verification after reconnection
+
+Filesystem repairs are never performed automatically.
 
 ## Project Status
 

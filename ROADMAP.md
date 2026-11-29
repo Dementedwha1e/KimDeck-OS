@@ -32,26 +32,49 @@
 - [x] Add Maintenance page
 - [x] Track required game source dependencies
 
-## v0.9.4 - System Maintenance
-- [ ] Maintenance interface
-- [ ] Backup and rollback
-- [ ] Reset system preferences
-- [ ] Safe SD card unmount
-- [ ] System diagnostics and boot log viewer
-- [ ] Investigate physical reset button
-- [ ] Recovery mode
-- [ ] Organize remaining development source files
-- [ ] Standardize build and deployment scripts
+## v0.9.4 - System Maintenance and Recovery
+- [x] Maintenance interface
+- [x] System diagnostics
+- [x] Boot log viewer
+- [x] Verified manual system backups
+- [x] Manual rollback
+- [x] Undo rollback
+- [x] Reset brightness preferences
+- [x] Automatic crash recovery
+- [x] Recovery Mode
+- [x] On-device emergency system restoration
+- [x] RAM-resident maintenance interface
+- [x] Safe SD card unmount
+- [x] Unmount confirmation
+- [x] Busy filesystem detection
+- [x] Organize development source files
+- [x] Standardize build scripts
+- [x] Harden deployment scripts
+- [x] FAT filesystem health checks
+- [x] ARM ELF validation
+- [x] Persistent deployment verification
+- [x] Power management regression testing
+- [x] Investigate physical reset button
+- [x] Document hardware research
+- [x] Centralized version numbering
+- [x] Comprehensive regression testing (27/27)
+- [x] Final automatic recovery testing
 
 ## v0.9.5 - Identity and Appearance
 - [ ] ASCII KIMDECK startup splash
 - [ ] Developed by Dementedwha1e credit
-- [ ] Centralized version numbering
+- [x] Centralized version numbering (completed in v0.9.4)
 - [ ] kimfetch terminal command
 - [ ] Launcher redesign
 - [ ] KimDeck 001 About page
 
 ## v1.0 - First Stable Release
+- [ ] KimDeck Bootstrap installer
+- [ ] Self-contained SD card installation package
+- [ ] Test installation on unmodified GD7200M
+- [ ] Validate original firmware compatibility
+- [ ] Automatic directory and configuration setup
+- [ ] Initial recovery environment setup
 - [ ] Full application testing
 - [ ] Battery and stability testing
 - [ ] Installation documentation
@@ -72,7 +95,7 @@
 - [ ] Physical keyboard controls
 - [ ] Adjustable octave and volume
 
-## v1.1d - DOOM
+## v1.1d - Classic DOOM
 - [ ] Investigate DoomGeneric
 - [ ] Native ARM compilation
 - [ ] Framebuffer rendering
@@ -93,7 +116,11 @@
 - [ ] GPS experiments
 
 ## Outstanding Limitations
-- [ ] Verify safe SD card unmounting
+- [x] Verify safe SD card unmounting
+- [ ] Establish internal firmware backup procedure
+- [ ] Establish internal firmware restoration procedure
+- [ ] Verify physical reset button behavior
+- [ ] Investigate intermittent SD write failures
 - [x] Extended warm reboot stability testing
 - [ ] Verify factory recovery procedure
 - [ ] Inspect power button and rear shell alignment

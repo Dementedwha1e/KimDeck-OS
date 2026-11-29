@@ -1,5 +1,55 @@
 # KimDeck OS Changelog
 
+## v0.9.4 - System Maintenance and Recovery Update
+
+### Added
+- Dedicated Maintenance interface.
+- System diagnostics and Boot Log viewer.
+- Verified manual system backups.
+- Brightness preference reset.
+- Manual rollback and undo functionality.
+- Automatic fallback after three failed launches.
+- Recovery Mode with on-device system repair.
+- RAM-resident maintenance execution.
+- Safe SD Unmount with mandatory confirmation.
+- Busy filesystem detection and failure handling.
+- Automated build and deployment scripts.
+- Read-only FAT filesystem inspection.
+- ARM ELF executable validation.
+- Persistent deployment verification.
+- Centralized system version and developer information.
+- Hardware reset investigation documentation.
+
+### Improved
+- Source code organization.
+- System supervisor recovery behavior.
+- Backup and restoration verification.
+- Deployment safety and filesystem protection.
+- Recovery preservation of existing undo history.
+
+### Fixed
+- Syscall wrapper handling.
+- Storage percentage display for very low usage.
+- Accidental activation of unmount confirmation.
+
+### Verified
+- Comprehensive hardware regression: 27/27 passed.
+- Automatic fallback and primary system restoration.
+- Manual rollback and undo functionality.
+- Safe SD Unmount success and failure handling.
+- Normal shutdown and warm reboot filesystem integrity.
+- Persistent executable and supervisor verification.
+- Recovery executable integrity and persistence.
+
+### Known Limitations
+- Physical SD removal while powered on is unsupported.
+- Physical reset testing remains deferred.
+- Internal firmware backup and recovery procedures
+  are not yet established.
+- Automatic recovery depends on intact recovery files.
+- Audio and wireless functionality remain planned.
+
+
 ## v0.9.3 - Usability and Stability Update
 
 ### System
