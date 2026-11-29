@@ -15,13 +15,39 @@
 
 ### v1.0 - First Stable Release / KimDeck Bootstrap
 
-- [ ] SD card installation package
-- [ ] Bootstrap installation procedure
-- [ ] Installation validation
+- [ ] Installation dependency audit
+- [ ] Source and distribution cleanup
+- [ ] Self-contained SD installation package
+- [ ] KimDeck Bootstrap installation utility
+- [ ] Installation safeguards and verification
+- [ ] Fresh SD installation on Unit 001
 - [ ] Installation and recovery documentation
-- [ ] Clean distribution image
-- [ ] Stock GD7200M compatibility testing
-- [ ] Final stable release validation
+- [ ] Full hardware regression testing
+- [ ] Verified stable release backup
+- [ ] GitHub distribution
+
+V1.0 Stable targets the verified Unit 001 hardware
+configuration. Factory-device injection is not a
+stable release requirement.
+
+### v1.0 Experimental - Factory Injector Beta
+
+- [ ] Branch from completed v1.0 stable release
+- [ ] Investigate factory startup hook requirements
+- [ ] Prepare experimental injection package
+- [ ] Provide automatic installation diagnostics
+- [ ] Document installation and removal
+- [ ] Publish separately from stable releases
+- [ ] Validate on untouched GD7200M when available
+
+Branch: experimental/factory-injector
+
+Factory compatibility remains unverified until
+tested on untouched hardware. This experimental
+offshoot does not block v1.0 stable or v1.1a.
+
+No intentional internal firmware modifications
+are planned for either distribution.
 
 ### Planned expansion
 
@@ -95,26 +121,6 @@ require verified backups and a recovery procedure.
 - [x] Centralized version numbering
 - [x] Comprehensive regression testing (27/27)
 - [x] Final automatic recovery testing
-
-## v0.9.5 - Identity and Appearance
-- [ ] ASCII KIMDECK startup splash
-- [ ] Developed by Dementedwha1e credit
-- [x] Centralized version numbering (completed in v0.9.4)
-- [ ] kimfetch terminal command
-- [ ] Launcher redesign
-- [ ] KimDeck 001 About page
-
-## v1.0 - First Stable Release
-- [ ] KimDeck Bootstrap installer
-- [ ] Self-contained SD card installation package
-- [ ] Test installation on unmodified GD7200M
-- [ ] Validate original firmware compatibility
-- [ ] Automatic directory and configuration setup
-- [ ] Initial recovery environment setup
-- [ ] Full application testing
-- [ ] Battery and stability testing
-- [ ] Installation documentation
-- [ ] Complete release backup
 
 ## v1.1a - Audio
 - [ ] Reverse-engineer audio interfaces
