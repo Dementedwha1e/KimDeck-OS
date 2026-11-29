@@ -209,4 +209,56 @@ static int storage_save(
     return 0;
 }
 
+/* Read live SD card filesystem capacity in MiB */
+
+static int storage_capacity(
+    int *total,int *used,int *available)
+{
+    u32 info[16];
+
+    register int r0 asm("r0")=
+        (int)"/tmp/sdcard";
+
+    register int r1 asm("r1")=(int)info;
+
+    asm volatile("swi 0x900063"
+        : "+r"(r0)
+        : "r"(r1)
+        : "memory","cc");
+
+    if(r0<0)
+        return -1;
+
+    /* Verify FAT filesystem */
+
+    if(info[0]!=0x4d44)
+        return -1;
+
+    u32 block_size=info[10];
+
+    if(!block_size)
+        block_size=info[1];
+
+    if(!block_size ||
+       !info[2] ||
+       info[3]>info[2] ||
+       info[4]>info[3])
+        return -1;
+
+    *total=(int)(
+        ((unsigned long long)info[2]*
+        block_size)>>20);
+
+    *used=(int)(
+        ((unsigned long long)(info[2]-info[3])*
+        block_size)>>20);
+
+    *available=(int)(
+        ((unsigned long long)info[4]*
+        block_size)>>20);
+
+    return *total>0 ? 0 : -1;
+}
+
+
 #endif

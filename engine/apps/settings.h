@@ -5,6 +5,8 @@
 static int settings_page=0;
 static int settings_confirm=0;
 static int settings_error=0;
+static int storage_secret_taps=0;
+static int storage_secret_open=0;
 
 /* Format integers without libc */
 
@@ -315,33 +317,98 @@ static void settings_storage(void)
 {
     settings_header("KIMDECK | Storage");
 
-    draw_text(12,55,
-        "SD card: /tmp/sdcard",
-        0x44e5c1);
+    if(storage_secret_open){
 
-    draw_text(12,87,
-        "System files: KimDeck/system",
-        0xdce8e4);
+        rect(30,60,420,174,0x1c242e);
+        outline(30,60,420,174,0x44e5c1);
 
-    draw_text(12,107,
-        "Games: KimDeck/games",
-        0xdce8e4);
+        draw_text(180,76,
+            "SECRET UNLOCKED",0x44e5c1);
 
-    draw_text(12,127,
-        "Save data: KimDeck/saves",
-        0xdce8e4);
+        draw_text(140,116,
+            "I used to be a dictionary.",
+            0xdce8e4);
 
-    draw_text(12,147,
-        "Updates: KimDeck/updates",
-        0xdce8e4);
+        draw_text(180,140,
+            "Now look at me.",
+            0xdce8e4);
 
-    draw_text(12,187,
-        "Use Terminal: df",
-        0xaab9c8);
+        draw_text(180,176,
+            "- Dementedwha1e",
+            0x44e5c1);
 
-    draw_text(12,207,
-        "Live capacity monitoring pending.",
-        0xaab9c8);
+        draw_text(152,208,
+            "Tap anywhere to dismiss",
+            0xaab9c8);
+
+        return;
+    }
+
+    int total,used,available;
+    char num[12];
+
+    if(storage_capacity(
+        &total,&used,&available)<0){
+
+        draw_text(12,65,
+            "Storage readings unavailable.",
+            0xef5555);
+
+        draw_text(12,95,
+            "Check SD card mount.",
+            0xaab9c8);
+
+        return;
+    }
+
+    draw_text(12,50,
+        "SD CARD | FAT32",0x44e5c1);
+
+    int values[3]={total,used,available};
+
+    const char *labels[3]={
+        "Total:","Used:","Free:"
+    };
+
+    for(int i=0;i<3;i++){
+
+        int y=80+i*24;
+
+        draw_text(12,y,labels[i],0xdce8e4);
+
+        settings_number(values[i],num);
+
+        draw_text(180,y,num,0x44e5c1);
+
+        draw_text(180+file_len(num)*8,y,
+            " MiB",0x44e5c1);
+    }
+
+    int percent=calc_divide(used*100,total);
+    int fill=calc_divide(percent*452,100);
+
+    u32 color=0x44e5c1;
+
+    if(percent>=90)
+        color=0xef5555;
+    else if(percent>=75)
+        color=0xe7c36c;
+
+    rect(12,162,456,22,0x232c36);
+    outline(12,162,456,22,0x5a6e82);
+
+    if(fill>0)
+        rect(14,164,fill,18,color);
+
+    settings_number(percent,num);
+
+    draw_text(12,196,num,color);
+
+    draw_text(12+file_len(num)*8,196,
+        "% used",color);
+
+    draw_text(12,236,
+        "Mount: /tmp/sdcard",0xaab9c8);
 }
 
 /* Game record management */
@@ -425,6 +492,38 @@ static void settings_draw(void)
 
 static int settings_touch(int x,int y)
 {
+    /* Storage Easter egg */
+
+    if(settings_page==3){
+
+        if(storage_secret_open){
+            storage_secret_open=0;
+            storage_secret_taps=0;
+            settings_draw();
+            return 0;
+        }
+
+        if(x>=12 && x<468 &&
+           y>=162 && y<184){
+
+            storage_secret_taps++;
+
+            if(storage_secret_taps>=5){
+                storage_secret_open=1;
+                storage_secret_taps=0;
+                settings_draw();
+            }
+
+            return 0;
+        }
+
+        storage_secret_taps=0;
+
+    } else {
+        storage_secret_taps=0;
+        storage_secret_open=0;
+    }
+
     if(x>=390 && x<470 &&
        y>=5 && y<33){
 
@@ -497,6 +596,9 @@ static int settings_touch(int x,int y)
 
 static void settings_open(void)
 {
+    storage_secret_taps=0;
+    storage_secret_open=0;
+
     power_pending=0;
     settings_page=0;
     settings_confirm=0;
