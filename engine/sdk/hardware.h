@@ -14,6 +14,8 @@ static int hw_present=-1;
 static int hw_voltage=-1;
 static int hw_current=0;
 static int hw_percent=-1;
+static int hw_percent_raw=-1;
+static int hw_percent_filtered=-1;
 static int hw_charging=0;
 static int hw_usb=0;
 static int hw_ac=0;
@@ -149,13 +151,39 @@ static void hw_refresh(void)
         hw_status[0]=='C';
 
     hw_percent=-1;
+    hw_percent_raw=-1;
 
     if(hw_present==1 &&
        hw_voltage>0 &&
        !hw_charging){
 
-        hw_percent=
+        hw_percent_raw=
             hw_estimate_percent(hw_voltage);
+
+        if(hw_percent_raw>=0){
+
+            int target=hw_percent_raw*256;
+
+            if(hw_percent_filtered<0)
+                hw_percent_filtered=target;
+            else
+                hw_percent_filtered=
+                    (hw_percent_filtered*3+target)>>2;
+
+            hw_percent=
+                (hw_percent_filtered+128)>>8;
+
+            /* Do not delay critical battery warnings */
+
+            if(hw_percent_raw<=5)
+                hw_percent=hw_percent_raw;
+
+        } else {
+            hw_percent_filtered=-1;
+        }
+
+    } else {
+        hw_percent_filtered=-1;
     }
 
     int b=hw_read_int(HW_BL "brightness");
