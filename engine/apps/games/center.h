@@ -9,52 +9,52 @@ static void games_record(
 
     g2_number(value,number);
 
-    draw_text(x,y,label,0xaab9c8);
+    draw_text(x,y,label,KD_MUTED);
 
     int len=0;
     while(label[len])len++;
 
-    draw_text(x+len*8,y,number,0xe7c36c);
+    draw_text(x+len*8,y,number,KD_WARNING);
 }
 
 static void games_draw(void)
 {
-    rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
     draw_text(12,11,
-        "KIMDECK | Game Center",0x44e5c1);
+        "KIMDECK | Game Center",KD_ACCENT);
 
     if(records_error)
-        draw_text(220,11,"SAVE ERROR",0xff7777);
+        draw_text(220,11,"SAVE ERROR",KD_ERROR_TEXT);
 
-    rect(390,5,80,28,0x3c5f8c);
-    draw_text(414,11,"HOME",0xffffff);
+    rect(390,5,80,28,KD_NAV);
+    draw_text(414,11,"HOME",KD_WHITE);
 
-    rect(220,5,152,28,0x235c53);
-    outline(220,5,152,28,0x44e5c1);
-    draw_text(264,11,"EXTERNAL",0xffffff);
+    rect(220,5,152,28,KD_NAV);
+    outline(220,5,152,28,KD_ACCENT);
+    draw_text(264,11,"EXTERNAL",KD_WHITE);
 
 
-    rect(20,55,440,58,0x232c36);
-    outline(20,55,440,58,0x5a6e82);
+    rect(20,55,440,58,KD_PANEL);
+    outline(20,55,440,58,KD_CONTROL_BORDER);
 
-    draw_text(35,65,"MINESWEEPER",0xffffff);
+    draw_text(35,65,"MINESWEEPER",KD_WHITE);
     games_record(35,85,"Wins: ",records.ms_wins);
     games_record(240,65,"Best sec: ",records.ms_best_time);
     games_record(240,85,"Played: ",records.ms_played);
 
-    rect(20,125,440,58,0x232c36);
-    outline(20,125,440,58,0x5a6e82);
+    rect(20,125,440,58,KD_PANEL);
+    outline(20,125,440,58,KD_CONTROL_BORDER);
 
-    draw_text(35,135,"SNAKE",0xffffff);
+    draw_text(35,135,"SNAKE",KD_WHITE);
     games_record(35,155,"Longest: ",records.snake_length);
     games_record(240,135,"Best: ",records.snake_score);
 
-    rect(20,195,440,58,0x232c36);
-    outline(20,195,440,58,0x5a6e82);
+    rect(20,195,440,58,KD_PANEL);
+    outline(20,195,440,58,KD_CONTROL_BORDER);
 
-    draw_text(35,205,"2048",0xffffff);
+    draw_text(35,205,"2048",KD_WHITE);
     games_record(35,225,"Best tile: ",records.g2_tile);
     games_record(240,205,"Best: ",records.g2_score);
 }

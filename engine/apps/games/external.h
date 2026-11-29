@@ -134,25 +134,25 @@ static void ext_scan(void)
 
 static void ext_draw(void)
 {
-    rect(0,0,480,272,0x12161c);
-    rect(0,0,480,38,0x1c242e);
+    rect(0,0,480,272,KD_BG);
+    rect(0,0,480,38,KD_HEADER);
 
     draw_text(12,11,
-        "KIMDECK | Installed Games",0x44e5c1);
+        "KIMDECK | Installed Games",KD_ACCENT);
 
-    rect(390,5,80,28,0x3c5f8c);
-    draw_text(414,11,"BACK",0xffffff);
+    rect(390,5,80,28,KD_NAV);
+    draw_text(414,11,"BACK",KD_WHITE);
 
     char count[8];
 
     reader_number(ext_count,count);
 
-    draw_text(12,40,count,0x44e5c1);
-    draw_text(44,40,"installed games",0xaab9c8);
+    draw_text(12,40,count,KD_ACCENT);
+    draw_text(44,40,"installed games",KD_MUTED);
 
     if(ext_count==0)
         draw_text(12,85,
-            "No compatible games found",0xaab9c8);
+            "No compatible games found",KD_MUTED);
 
     for(int row=0;row<EXT_ROWS;row++){
 
@@ -165,17 +165,17 @@ static void ext_draw(void)
 
         rect(12,y,456,24,
             index==ext_selected?
-            0x3c5f8c:0x232c36);
+            KD_NAV:KD_PANEL);
 
         char label[46];
 
         file_copy(label,ext_names[index],46);
 
         draw_text(20,y+4,
-            "[GAME]",0x44e5c1);
+            "[GAME]",KD_ACCENT);
 
         draw_text(84,y+4,
-            label,0xffffff);
+            label,KD_WHITE);
     }
 
     const char *buttons[4]={
@@ -187,20 +187,20 @@ static void ext_draw(void)
         int x=12+i*116;
 
         rect(x,233,108,30,
-            i==3?0x235c53:0x232c36);
+            i==3?KD_NAV:KD_PANEL);
 
-        outline(x,233,108,30,0x5a6e82);
+        outline(x,233,108,30,KD_CONTROL_BORDER);
 
         int len=file_len(buttons[i]);
 
         draw_text(
             x+(108-len*8)/2,
-            240,buttons[i],0xffffff);
+            240,buttons[i],KD_WHITE);
     }
 
     if(ext_status<0)
         draw_text(270,40,
-            "Launch/scan error",0xff7777);
+            "Launch/scan error",KD_ERROR_TEXT);
 }
 
 /* Touchscreen navigation */

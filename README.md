@@ -1,5 +1,42 @@
 # KimDeck OS
 
+## Current release: v0.9.5
+
+**Identity and Appearance**
+
+KimDeck OS is a lightweight native operating environment
+for the GD7200M, running on the original Linux kernel.
+
+- Custom bitmap startup splash
+- KimDeck 001 - One of One identity
+- Native kimfetch system information command
+- Dedicated About page
+- Redesigned application launcher
+- Shared application color palette
+- Backup, rollback and recovery support
+- Safe SD card unmount
+
+### Release hardware assessment
+
+| Metric | Result |
+|---|---|
+| Processor | ARM926EJ-S / STMP378X |
+| Physical RAM | 32 MiB |
+| Kernel-visible RAM | 29068 KiB |
+| Free RAM during assessment | 19404 KiB |
+| Engine executable | 63312 bytes |
+| Reported engine RSS | 64 KiB |
+| Shared library memory | 0 KiB |
+| Feature regression checks | 80/80 passed |
+| Final regression checks | 55/55 passed |
+
+Memory results represent a single runtime assessment,
+not peak resource consumption.
+
+Developer: Dementedwha1e
+
+AI Development Assistant: ATLAS (ChatGPT)
+
 A custom embedded Linux operating environment built for
 the Kim Tu Dien GD7200M electronic dictionary.
 

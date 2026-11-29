@@ -94,7 +94,7 @@ static void splash_pause(void)
     struct {
         int sec;
         int nsec;
-    } delay={4,0};
+    } delay={2,0};
 
     register int r0 asm("r0")=(int)&delay;
     register int r1 asm("r1")=0;

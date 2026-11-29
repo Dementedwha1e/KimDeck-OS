@@ -1,5 +1,41 @@
 # KimDeck OS Development Roadmap
 
+## Current development status
+
+### v0.9.5 - Identity and Appearance: COMPLETE
+
+- [x] Custom startup splash
+- [x] Developer credits and system identity
+- [x] Native kimfetch
+- [x] Dedicated About page
+- [x] Launcher redesign
+- [x] Shared application theme
+- [x] Performance assessment
+- [x] Final hardware regression
+
+### v1.0 - First Stable Release / KimDeck Bootstrap
+
+- [ ] SD card installation package
+- [ ] Bootstrap installation procedure
+- [ ] Installation validation
+- [ ] Installation and recovery documentation
+- [ ] Clean distribution image
+- [ ] Stock GD7200M compatibility testing
+- [ ] Final stable release validation
+
+### Planned expansion
+
+- v1.1a: Speaker and headphone support
+- v1.1b: Microphone and game audio
+- v1.1c: Native Piano application
+- v1.1d: Classic DOOM port
+- v1.2: ESP32 wireless integration
+- v1.3: Meshtastic and modular expansion
+
+Factory splash replacement remains optional future
+firmware research. Internal firmware modifications
+require verified backups and a recovery procedure.
+
 ## v0.9.2a - Completed
 - [x] Automatic SD card boot
 - [x] Independent battery operation

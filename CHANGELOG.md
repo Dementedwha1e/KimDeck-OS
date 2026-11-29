@@ -1,5 +1,47 @@
 # KimDeck OS Changelog
 
+## v0.9.5 - Identity and Appearance
+
+Released: 2026-11-29
+
+### Added
+
+- Native bitmap startup splash
+- Centralized system identity and developer credits
+- KimDeck 001 unit identification
+- Native kimfetch Terminal command
+- Dedicated About page
+- Shared compile-time theme SDK
+- Runtime performance assessment
+
+### Changed
+
+- Redesigned home launcher
+- Unified productivity application styling
+- Updated Settings and Maintenance styling
+- Updated Game Center and external game browser
+- Reduced custom startup splash duration to two seconds
+
+### Preserved
+
+- Original factory firmware
+- Existing recovery and rollback functionality
+- Game-specific graphics and saved records
+- User documents and settings
+
+### Validation
+
+- 80/80 feature and styling checks passed
+- 55/55 final regression checks passed
+- Performance assessment completed
+- Engine executable: 63312 bytes
+
+### Deferred
+
+- Factory splash replacement
+- Internal firmware backup and restoration research
+- Physical reset button investigation
+
 ## v0.9.4 - System Maintenance and Recovery Update
 
 ### Added
