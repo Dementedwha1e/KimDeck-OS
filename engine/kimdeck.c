@@ -258,6 +258,7 @@ static u32 clock_ms(void)
 }
 
 #include "apps/removal.h"
+#include "apps/splash.h"
 
 void _start(void)
 {
@@ -306,6 +307,10 @@ void _start(void)
         recovery_open();
 
     } else {
+
+        splash_draw();
+        logmsg("Startup splash displayed\n");
+        splash_pause();
 
         draw_menu(0);
     }
