@@ -8,6 +8,7 @@
 #define HW_BL  "/sys/class/backlight/stmp3xxx-bl/"
 
 #define HW_BATTERY_CAPACITY 1150
+#define HW_MIN_BRIGHTNESS 20
 
 static int hw_present=-1;
 static int hw_voltage=-1;
@@ -18,6 +19,9 @@ static int hw_usb=0;
 static int hw_ac=0;
 static int hw_brightness=20;
 static int hw_max_brightness=47;
+static int hw_saved_brightness=-1;
+
+static void hw_restore_brightness(void);
 
 static char hw_status[32];
 static char hw_health[32];
@@ -162,14 +166,23 @@ static void hw_refresh(void)
 
     if(b>=0 && b<=hw_max_brightness)
         hw_brightness=b;
+
+    /* Restore preference once per launch */
+
+    static int brightness_restored=0;
+
+    if(!brightness_restored){
+        brightness_restored=1;
+        hw_restore_brightness();
+    }
 }
 
 /* Change screen brightness */
 
-static int hw_set_brightness(int value)
+static int hw_apply_brightness(int value)
 {
-    if(value<5)
-        value=5;
+    if(value<HW_MIN_BRIGHTNESS)
+        value=HW_MIN_BRIGHTNESS;
 
     if(value>hw_max_brightness)
         value=hw_max_brightness;
@@ -204,6 +217,51 @@ static int hw_set_brightness(int value)
         return -1;
 
     hw_brightness=value;
+
+    return 0;
+}
+
+/* Restore saved brightness */
+
+static void hw_restore_brightness(void)
+{
+    unsigned char saved;
+
+    if(storage_load("brightness",
+                    &saved,sizeof(saved))<0)
+        return;
+
+    if(saved<HW_MIN_BRIGHTNESS || saved>hw_max_brightness)
+        return;
+
+    hw_saved_brightness=saved;
+
+    if(hw_apply_brightness(saved)<0)
+        logmsg("Brightness restore failed\n");
+    else
+        logmsg("Brightness restored\n");
+}
+
+/* Change and persist brightness */
+
+static int hw_set_brightness(int value)
+{
+    if(hw_apply_brightness(value)<0)
+        return -1;
+
+    if(hw_brightness==hw_saved_brightness)
+        return 0;
+
+    unsigned char saved=hw_brightness;
+
+    if(storage_save("brightness",
+                    &saved,sizeof(saved))<0){
+
+        logmsg("Brightness save failed\n");
+        return -1;
+    }
+
+    hw_saved_brightness=saved;
 
     return 0;
 }
