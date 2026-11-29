@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from bootstrap_restore import restore_backup
+
 from bootstrap_backup import (
     create_backup, verify_backup
 )
@@ -395,7 +397,8 @@ def main():
             "install",
             "verify",
             "backup",
-            "verify-backup"
+            "verify-backup",
+            "restore"
         ]
     )
 
@@ -418,6 +421,23 @@ def main():
 
     if args.command == "verify-backup":
         verify_backup(package, digest)
+        return
+
+    if args.command == "restore":
+
+        require(args.target,
+                "Target mount point required")
+
+        target = Path(args.target).resolve(strict=True)
+
+        info = inspect_target(target)
+
+        restore_backup(
+            package, target, info,
+            digest, inspect_target,
+            flush, check_empty
+        )
+
         return
 
     manifest = verify_package(package)
