@@ -38,7 +38,7 @@ v0.9.3 - Usability and Stability Update
 - Physical MENU navigation
 - System shutdown and warm reboot
 - Launcher reload
-- Persistent screen brightness
+- Persistent LOW, MED and HIGH brightness presets
 - Safe minimum brightness protection
 - Smoothed battery percentage estimates
 - Live SD card storage statistics

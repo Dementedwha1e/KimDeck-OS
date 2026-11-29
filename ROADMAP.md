@@ -14,6 +14,7 @@
 - [x] Correct version numbering
 - [x] Physical MENU button
 - [x] Persistent brightness settings
+- [x] LOW, MED and HIGH brightness presets
 - [x] Safe minimum brightness
 - [x] Live storage statistics
 - [x] Battery percentage smoothing
@@ -93,7 +94,7 @@
 
 ## Outstanding Limitations
 - [ ] Verify safe SD card unmounting
-- [ ] Extended warm reboot stability testing
+- [x] Extended warm reboot stability testing
 - [ ] Verify factory recovery procedure
 - [ ] Inspect power button and rear shell alignment
 

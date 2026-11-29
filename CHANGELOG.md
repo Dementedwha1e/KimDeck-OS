@@ -6,6 +6,8 @@
 - Corrected displayed software version.
 - Fixed physical MENU button keycode.
 - Implemented persistent brightness settings.
+- Replaced numeric brightness controls with LOW, MED and HIGH presets.
+- Verified brightness persistence across warm and cold boots.
 - Added safe minimum brightness protection.
 - Implemented battery percentage smoothing.
 - Added live SD card capacity and usage statistics.

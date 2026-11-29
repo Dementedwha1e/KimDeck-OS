@@ -122,6 +122,33 @@ static void settings_header(const char *name)
         settings_page==0?"HOME":"BACK");
 }
 
+/* Brightness presets */
+
+static const int brightness_presets[3]={
+    20,34,47
+};
+
+static int settings_brightness_preset(void)
+{
+    int best=0;
+    int distance=1000;
+
+    for(int i=0;i<3;i++){
+
+        int d=hw_brightness-brightness_presets[i];
+
+        if(d<0)
+            d=-d;
+
+        if(d<distance){
+            distance=d;
+            best=i;
+        }
+    }
+
+    return best;
+}
+
 /* Main Settings screen */
 
 static void settings_main(void)
@@ -131,26 +158,28 @@ static void settings_main(void)
     draw_text(14,48,
         "Screen brightness",0xdce8e4);
 
-    char num[12];
+    const char *presets[3]={
+        "LOW","MED","HIGH"
+    };
 
-    settings_number(hw_brightness,num);
-    draw_text(350,48,num,0x44e5c1);
+    int active=settings_brightness_preset();
 
-    draw_text(374,48,"/",0xaab9c8);
+    for(int i=0;i<3;i++){
 
-    settings_number(hw_max_brightness,num);
-    draw_text(390,48,num,0xaab9c8);
+        int x=12+i*156;
+        int selected=(i==active);
 
-    settings_button(12,72,48,32,"-");
-    settings_button(420,72,48,32,"+");
+        rect(x,72,144,32,
+            selected?0x235c53:0x232c36);
 
-    rect(72,83,336,10,0x354454);
+        outline(x,72,144,32,
+            selected?0x44e5c1:0x5a6e82);
 
-    int fill=calc_divide(
-        hw_brightness*336,
-        hw_max_brightness);
-
-    rect(72,83,fill,10,0x44e5c1);
+        draw_text(
+            x+(144-file_len(presets[i])*8)/2,
+            80,presets[i],
+            selected?0x44e5c1:0xffffff);
+    }
 
     const char *labels[6]={
         "System Info","Battery",
@@ -538,15 +567,19 @@ static int settings_touch(int x,int y)
 
         if(y>=72 && y<104){
 
-            if(x>=12 && x<60)
-                settings_error=
-                    hw_set_brightness(
-                        hw_brightness-3)<0;
+            for(int i=0;i<3;i++){
 
-            if(x>=420 && x<468)
-                settings_error=
-                    hw_set_brightness(
-                        hw_brightness+3)<0;
+                int bx=12+i*156;
+
+                if(x>=bx && x<bx+144){
+
+                    settings_error=
+                        hw_set_brightness(
+                            brightness_presets[i])<0;
+
+                    break;
+                }
+            }
 
         } else {
 
