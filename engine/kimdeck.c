@@ -147,12 +147,23 @@ static void draw_button(int index,int selected)
 
 static void settings_battery_icon(int x,int y);
 
+static int recovery_active=0;
+
 static void draw_menu(int selected)
 {
     rect(0,0,W,H,0x12161c);
     rect(0,0,W,38,0x1c242e);
 
-    draw_text(12,11,"KIMDECK v0.9.3",0x44e5c1);
+    if(recovery_active){
+
+        draw_text(12,11,
+            "FALLBACK [RECOVERY]",0xe7c36c);
+
+    } else {
+
+        draw_text(12,11,
+            "KIMDECK v0.9.3",0x44e5c1);
+    }
     draw_text(340,11,"TOUCH UI",0xaab9c8);
 
     for(int i=0;i<6;i++)
@@ -203,6 +214,7 @@ static int current_app = -1;
 #include "sdk/hardware.h"
 #include "apps/settings.h"
 #include "apps/terminal.h"
+#include "apps/recovery.h"
 #include "keyboard.h"
 
 static void sys_exit(int code)
@@ -278,7 +290,19 @@ void _start(void)
 
     records_load();
     hw_refresh();
-    draw_menu(0);
+
+    recovery_active=recovery_detect();
+
+    if(recovery_active){
+
+        logmsg("Recovery Mode active\n");
+        recovery_open();
+
+    } else {
+
+        draw_menu(0);
+    }
+
     logmsg("Native touchscreen UI ready\n");
 
     int x=0,y=0,pressure=0;
@@ -356,7 +380,11 @@ void _start(void)
                 int sx=(-9697*x-16*y+37029368)>>16;
                 int sy=(-39*x-4908*y+19889754)>>16;
 
-                if(current_app == 5){
+                if(current_app==RECOVERY_APP){
+
+                    recovery_touch(sx,sy);
+
+                } else if(current_app == 5){
 
                     if(settings_touch(sx,sy)){
                         current_app=-1;
@@ -515,6 +543,16 @@ void _start(void)
                         logmsg("Returned Home\n");
                     }
                 } else {
+
+                    if(recovery_active &&
+                       sx>=0 && sx<330 &&
+                       sy>=0 && sy<38){
+
+                        recovery_open();
+                        active=1;
+                        continue;
+                    }
+
                     if(sx>=300 && sx<480 &&
                        sy>=254 && sy<272){
 

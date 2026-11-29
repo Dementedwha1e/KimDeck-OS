@@ -29,11 +29,21 @@ restore_system()
         return 1
     fi
 
-    if [ "$APP" != "$PRIMARY" ] ||
-       [ ! -s "$PRIMARY" ] ||
-       [ ! -s "$RESTORE_SOURCE" ]; then
+    if [ ! -s "$RESTORE_SOURCE" ]; then
+        echo "Rollback refused: source unavailable" >> "$LOG"
+        return 1
+    fi
 
-        echo "Rollback refused: source or primary unavailable" >> "$LOG"
+    if [ "$APP" = "$PREVIOUS" ]; then
+
+        KEEP_UNDO=0
+
+        echo "Recovery restore: preserving existing undo" >> "$LOG"
+
+    elif [ "$APP" != "$PRIMARY" ] ||
+         [ ! -s "$PRIMARY" ]; then
+
+        echo "Rollback refused: primary unavailable" >> "$LOG"
         return 1
     fi
 
@@ -200,6 +210,24 @@ do
                         sleep 10
                     done
                 fi
+            fi
+
+            sync
+            sleep 1
+            continue
+            ;;
+
+        15)
+            if [ "$APP" = "$PREVIOUS" ]; then
+
+                echo "Retrying primary executable" >> "$LOG"
+
+                APP=$ROOT/system/kimdeck
+                FAILURES=0
+
+            else
+
+                echo "Primary retry ignored: not in fallback" >> "$LOG"
             fi
 
             sync

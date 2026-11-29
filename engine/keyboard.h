@@ -220,6 +220,16 @@ static void keyboard_handle(void)
         (data[6]<<16) |
         ((u32)data[7]<<24);
 
+    /* Recovery keyboard navigation */
+
+    if(current_app==RECOVERY_APP){
+
+        if(code==KEY_MENU && state==1)
+            recovery_back();
+
+        return;
+    }
+
     /* SHIFT toggle */
 
     if(code==KEY_SHIFT){

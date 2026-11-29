@@ -123,6 +123,7 @@ static void rollback_confirm_draw(void)
 
     draw_text(12,95,
         undo?"Restore the preserved executable.":
+        recovery_active?"Existing undo will be preserved.":
              "Current executable will be preserved.",
         0xdce8e4);
 
