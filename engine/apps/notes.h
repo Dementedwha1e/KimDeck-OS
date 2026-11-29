@@ -3,6 +3,9 @@
 #define KIMDECK_NOTES_H
 
 #define NOTE_MAX 8192
+#define NOTE_DIR "/tmp/sdcard/Documents/Notes"
+#define NOTE_ROOT NOTE_DIR "/"
+#define NOTE_PREFIX (sizeof(NOTE_ROOT)-1)
 #define NOTE_COLS 56
 #define NOTE_ROWS 10
 
@@ -15,8 +18,19 @@ static int note_dirty=0;
 static int note_status=0;
 static int note_scroll=0;
 
+static int note_mode=0;
+static int note_list_error=0;
+static int note_delete_from=0;
+
+static char note_delete_path[128];
+static char note_load_buffer[NOTE_MAX];
+
+static int storage_unlink(const char *path);
+
 static void note_new(void)
 {
+    note_mode=0;
+    note_list_error=0;
     note_length=0;
     note_cursor=0;
     note_text[0]=0;
@@ -94,7 +108,7 @@ static int note_save(void)
         fd=call3(
             5,(int)note_path,0x201,0);
     } else {
-        char path[]="/tmp/sdcard/notes/note000.txt";
+        char path[]=NOTE_ROOT "note000.txt";
 
         for(int i=1;i<=999;i++){
 
@@ -112,9 +126,9 @@ static int note_save(void)
                 tens++;
             }
 
-            path[22]='0'+hundreds;
-            path[23]='0'+tens;
-            path[24]='0'+n;
+            path[NOTE_PREFIX+4]='0'+hundreds;
+            path[NOTE_PREFIX+5]='0'+tens;
+            path[NOTE_PREFIX+6]='0'+n;
 
             /* O_WRONLY | O_CREAT | O_EXCL */
 
@@ -176,10 +190,264 @@ static int note_save(void)
     return 0;
 }
 
+
+/* Saved note browser */
+
+static void note_browse(void)
+{
+    file_reader_mode=2;
+
+    file_copy(file_path,
+        NOTE_DIR,FILE_PATH);
+
+    file_scan();
+
+    note_mode=1;
+    note_list_error=0;
+}
+
+static int note_build_path(
+    const char *name,char *path)
+{
+    if(!file_note_name(name))
+        return -1;
+
+    file_copy(path,NOTE_ROOT,128);
+
+    int n=file_len(path);
+
+    file_copy(path+n,name,128-n);
+
+    return 0;
+}
+
+/* Load without losing the current document on failure */
+
+static int note_load_saved(const char *name)
+{
+    char path[128];
+
+    if(note_build_path(name,path)<0)
+        return -1;
+
+    int fd=call3(5,(int)path,0,0);
+
+    if(fd<0)
+        return -1;
+
+    int total=0;
+
+    while(total<NOTE_MAX-1){
+
+        int n=call3(
+            3,fd,
+            (int)(note_load_buffer+total),
+            NOTE_MAX-1-total);
+
+        if(n<0){
+            call3(6,fd,0,0);
+            return -1;
+        }
+
+        if(n==0)
+            break;
+
+        total+=n;
+    }
+
+    char extra;
+    int end=call3(3,fd,(int)&extra,1);
+
+    call3(6,fd,0,0);
+
+    if(end!=0)
+        return -1;
+
+    for(int i=0;i<total;i++){
+
+        unsigned char c=note_load_buffer[i];
+
+        if(c!='\n' && (c<32 || c>126))
+            return -1;
+    }
+
+    note_new();
+
+    for(int i=0;i<total;i++)
+        note_text[i]=note_load_buffer[i];
+
+    note_text[total]=0;
+    note_length=total;
+
+    file_copy(note_path,path,128);
+
+    note_status=1;
+
+    return 0;
+}
+
+static void note_button(
+    int x,int y,int w,int h,
+    const char *label,u32 color)
+{
+    rect(x,y,w,h,color);
+    outline(x,y,w,h,0x5a6e82);
+
+    draw_text(
+        x+(w-file_len(label)*8)/2,
+        y+(h-16)/2,
+        label,0xffffff);
+}
+
+static void note_list_draw(void)
+{
+    rect(0,0,480,272,0x12161c);
+    rect(0,0,480,38,0x1c242e);
+
+    draw_text(12,11,
+        "KIMDECK | Saved Notes",0x44e5c1);
+
+    note_button(
+        390,5,80,28,"BACK",0x232c36);
+
+    if(note_list_error)
+        draw_text(12,42,
+            "Unable to open note",0xef5555);
+    else if(file_truncated)
+        draw_text(12,42,
+            "128 notes maximum",0xe7c36c);
+    else if(file_error)
+        draw_text(12,42,
+            "Directory read error",0xef5555);
+    else
+        draw_text(12,42,
+            "/Documents/Notes",0xaab9c8);
+
+    if(!file_count && !file_error)
+        draw_text(12,75,
+            "No saved notes",0xaab9c8);
+
+    for(int row=0;row<FILE_ROWS;row++){
+
+        int index=file_offset+row;
+
+        if(index>=file_count)
+            break;
+
+        int y=62+row*27;
+
+        rect(12,y,456,24,
+            index==file_selected?
+            0x3c5f8c:0x232c36);
+
+        draw_text(24,y+4,
+            file_names[index],0xffffff);
+    }
+
+    note_button(12,233,108,30,
+        "UP",0x232c36);
+
+    note_button(128,233,108,30,
+        "DOWN",0x232c36);
+
+    note_button(244,233,108,30,
+        "OPEN",0x235c53);
+
+    note_button(360,233,108,30,
+        "DELETE",0x63343b);
+}
+
+static void note_begin_delete(const char *name)
+{
+    if(note_build_path(
+        name,note_delete_path)<0)
+        return;
+
+    note_delete_from=note_mode;
+    note_list_error=0;
+    note_mode=2;
+}
+
+static void note_confirm_draw(void)
+{
+    rect(0,0,480,272,0x12161c);
+
+    rect(30,40,420,192,0x1c242e);
+    outline(30,40,420,192,0xef5555);
+
+    draw_text(192,60,
+        "DELETE NOTE?",0xef5555);
+
+    const char *name=note_delete_path+NOTE_PREFIX;
+
+    draw_text(
+        (480-file_len(name)*8)/2,
+        96,name,0xffffff);
+
+    draw_text(152,125,
+        "This cannot be undone.",0xaab9c8);
+
+    if(note_list_error)
+        draw_text(188,148,
+            "Delete failed",0xef5555);
+    else if(note_dirty &&
+            file_compare(note_path,
+                         note_delete_path)==0)
+        draw_text(112,148,
+            "Unsaved edits will be lost.",0xe7c36c);
+
+    note_button(
+        48,176,182,36,
+        "CANCEL",0x232c36);
+
+    note_button(
+        250,176,182,36,
+        "DELETE",0x63343b);
+}
+
+static void note_delete_selected(void)
+{
+    if(storage_unlink(note_delete_path)<0){
+
+        note_list_error=1;
+        return;
+    }
+
+    /* Flush deletion to the SD card */
+
+    register int r0 asm("r0")=0;
+
+    asm volatile("swi 0x900024"
+        : "+r"(r0)
+        :
+        : "memory","cc");
+
+    /* Never autosave a deleted document */
+
+    if(file_compare(
+        note_path,note_delete_path)==0){
+
+        note_new();
+    }
+
+    note_delete_path[0]=0;
+
+    note_browse();
+}
+
 /* Draw Notes interface */
 
 static void note_draw(void)
 {
+    if(note_mode==1){
+        note_list_draw();
+        return;
+    }
+
+    if(note_mode==2){
+        note_confirm_draw();
+        return;
+    }
     rect(0,0,480,272,0x12161c);
     rect(0,0,480,38,0x1c242e);
 
@@ -191,7 +459,7 @@ static void note_draw(void)
     rect(8,63,464,166,0x192027);
 
     if(note_path[0])
-        draw_text(12,42,note_path+18,0xaab9c8);
+        draw_text(12,42,note_path+NOTE_PREFIX,0xaab9c8);
     else
         draw_text(12,42,"Untitled note",0xaab9c8);
 
@@ -243,22 +511,29 @@ static void note_draw(void)
         65+(cursor_row-note_scroll)*16,
         2,16,0x44e5c1);
 
-    rect(12,237,100,27,0x232c36);
-    outline(12,237,100,27,0x5a6e82);
-    draw_text(50,242,"NEW",0xffffff);
 
-    rect(120,237,100,27,0x235c53);
-    outline(120,237,100,27,0x5a6e82);
-    draw_text(154,242,"SAVE",0xffffff);
+    note_button(12,237,80,27,
+        "NEW",0x232c36);
+
+    note_button(98,237,80,27,
+        "OPEN",0x232c36);
+
+    note_button(184,237,80,27,
+        "SAVE",0x235c53);
+
+    note_button(270,237,80,27,
+        "DELETE",note_path[0]?
+        0x63343b:0x232c36);
 
     if(note_status==1)
-        draw_text(238,242,"Saved",0x44e5c1);
+        draw_text(360,242,"Saved",0x44e5c1);
     else if(note_status==-1)
-        draw_text(238,242,"Save failed",0xff7777);
+        draw_text(360,242,"Save failed",0xff7777);
     else if(note_dirty)
-        draw_text(238,242,"Unsaved",0xe7c36c);
+        draw_text(360,242,"Unsaved",0xe7c36c);
     else
-        draw_text(238,242,"Ready",0xaab9c8);
+        draw_text(360,242,"Ready",0xaab9c8);
+
 }
 
 /* Temporary test document */
@@ -283,17 +558,100 @@ static void note_test(void)
 
 /* Touchscreen controls */
 
+
 static int note_touch(int x,int y)
 {
+    /* Deletion confirmation */
+
+    if(note_mode==2){
+
+        if(y>=176 && y<212){
+
+            if(x>=48 && x<230){
+
+                note_mode=note_delete_from;
+                note_list_error=0;
+                note_delete_path[0]=0;
+
+            } else if(x>=250 && x<432){
+
+                note_delete_selected();
+            }
+
+            note_draw();
+        }
+
+        return 0;
+    }
+
+    /* Saved notes browser */
+
+    if(note_mode==1){
+
+        if(x>=390 && x<470 &&
+           y>=5 && y<33){
+
+            note_mode=0;
+            note_draw();
+            return 0;
+        }
+
+        for(int row=0;row<FILE_ROWS;row++){
+
+            int top=62+row*27;
+            int index=file_offset+row;
+
+            if(x>=12 && x<468 &&
+               y>=top && y<top+24 &&
+               index<file_count){
+
+                file_selected=index;
+                note_list_error=0;
+                break;
+            }
+        }
+
+        if(y>=233 && y<263){
+
+            if(x>=12 && x<120){
+
+                if(file_offset>0)
+                    file_offset--;
+
+            } else if(x>=128 && x<236){
+
+                if(file_offset+FILE_ROWS<file_count)
+                    file_offset++;
+
+            } else if(file_selected>=0 &&
+                      file_selected<file_count){
+
+                const char *name=
+                    file_names[file_selected];
+
+                if(x>=244 && x<352){
+
+                    if(note_load_saved(name)<0)
+                        note_list_error=1;
+
+                } else if(x>=360 && x<468){
+
+                    note_begin_delete(name);
+                }
+            }
+        }
+
+        note_draw();
+        return 0;
+    }
+
+    /* Document editor */
+
     if(x>=390 && x<470 && y>=5 && y<33){
 
-        if(note_dirty){
-            note_save();
-
-            if(note_dirty){
-                note_draw();
-                return 0;
-            }
+        if(note_dirty && note_save()<0){
+            note_draw();
+            return 0;
         }
 
         return 1;
@@ -301,17 +659,25 @@ static int note_touch(int x,int y)
 
     if(y>=237 && y<264){
 
-        if(x>=12 && x<112){
+        if(x>=12 && x<92){
 
-            if(note_dirty)
-                note_save();
-
-            if(!note_dirty)
+            if(!note_dirty || note_save()==0)
                 note_new();
-        }
 
-        if(x>=120 && x<220)
+        } else if(x>=98 && x<178){
+
+            if(!note_dirty || note_save()==0)
+                note_browse();
+
+        } else if(x>=184 && x<264){
+
             note_save();
+
+        } else if(x>=270 && x<350){
+
+            if(note_path[0])
+                note_begin_delete(note_path+NOTE_PREFIX);
+        }
 
         note_draw();
     }

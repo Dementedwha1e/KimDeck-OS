@@ -464,14 +464,7 @@ void _start(void)
                         int len=file_len(name);
 
                         if(file_types[index]==8 &&
-                           len>=4 &&
-                           name[len-4]=='.' &&
-                           (name[len-3]=='t' ||
-                            name[len-3]=='T') &&
-                           (name[len-2]=='x' ||
-                            name[len-2]=='X') &&
-                           (name[len-1]=='t' ||
-                            name[len-1]=='T')){
+                           file_readable(name)){
 
                             char path[FILE_PATH];
 
@@ -552,6 +545,7 @@ void _start(void)
                             logmsg("Opened Notes\n");
                         } else if(hit==4 || hit==1){
                             current_app=4;
+                            file_reader_mode=(hit==1);
                             file_reset();
                             file_draw();
                             logmsg("Opened Files\n");

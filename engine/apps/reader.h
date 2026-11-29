@@ -211,6 +211,9 @@ static void reader_draw(void)
 static int reader_open(
     const char *path,const char *name)
 {
+    if(!file_readable(name))
+        return -1;
+
     reader_close();
 
     reader_fd=call3(5,(int)path,0,0);

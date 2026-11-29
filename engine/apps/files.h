@@ -17,6 +17,8 @@ static int file_count = 0;
 static int file_offset = 0;
 static int file_selected = -1;
 static int file_error = 0;
+static int file_reader_mode = 0;
+static int file_truncated = 0;
 
 static int file_len(const char *s)
 {
@@ -35,6 +37,114 @@ static void file_copy(char *dst,const char *src,int max)
     }
 
     dst[i]=0;
+}
+
+
+/* Case-insensitive filename comparison */
+
+static int file_lower(int c)
+{
+    if(c>='A' && c<='Z')
+        return c+32;
+
+    return c;
+}
+
+static int file_compare(
+    const char *a,const char *b)
+{
+    while(*a && *b){
+
+        int x=file_lower((unsigned char)*a);
+        int y=file_lower((unsigned char)*b);
+
+        if(x!=y)
+            return x-y;
+
+        a++;
+        b++;
+    }
+
+    return (unsigned char)*a-
+           (unsigned char)*b;
+}
+
+/* Supported Reader formats */
+
+static int file_readable(const char *name)
+{
+    int n=file_len(name);
+
+    return n>=4 &&
+        file_compare(name+n-4,".txt")==0;
+}
+
+
+/* Recognize KimDeck-generated notes */
+
+static int file_note_name(const char *name)
+{
+    if(file_len(name)!=11)
+        return 0;
+
+    if(file_lower(name[0])!='n' ||
+       file_lower(name[1])!='o' ||
+       file_lower(name[2])!='t' ||
+       file_lower(name[3])!='e')
+        return 0;
+
+    for(int i=4;i<7;i++)
+        if(name[i]<'0' || name[i]>'9')
+            return 0;
+
+    if(name[4]=='0' &&
+       name[5]=='0' &&
+       name[6]=='0')
+        return 0;
+
+    return file_readable(name);
+}
+
+/* Insert directories first, then files A-Z */
+
+static void file_insert_entry(
+    const char *name,unsigned char type)
+{
+    int pos=0;
+
+    while(pos<file_count){
+
+        int a=(type==4);
+        int b=(file_types[pos]==4);
+
+        if(a>b)
+            break;
+
+        if(a==b &&
+           file_compare(name,file_names[pos])<0)
+            break;
+
+        pos++;
+    }
+
+    if(file_count<FILE_MAX)
+        file_count++;
+    else
+        file_truncated=1;
+
+    if(pos>=FILE_MAX)
+        return;
+
+    for(int i=file_count-1;i>pos;i--){
+
+        file_copy(file_names[i],
+                  file_names[i-1],FILE_NAME);
+
+        file_types[i]=file_types[i-1];
+    }
+
+    file_copy(file_names[pos],name,FILE_NAME);
+    file_types[pos]=type;
 }
 
 /* ARM OABI getdents64 */
@@ -61,6 +171,7 @@ static void file_scan(void)
     file_offset=0;
     file_selected=-1;
     file_error=0;
+    file_truncated=0;
 
     int fd=call3(5,(int)file_path,0,0);
 
@@ -69,7 +180,7 @@ static void file_scan(void)
         return;
     }
 
-    while(file_count<FILE_MAX){
+    while(1){
 
         int n=file_getdents(
             fd,dir_buffer,sizeof(dir_buffer));
@@ -83,8 +194,7 @@ static void file_scan(void)
 
         int pos=0;
 
-        while(pos+20<=n &&
-              file_count<FILE_MAX){
+        while(pos+20<=n){
 
             unsigned char *entry=
                 dir_buffer+pos;
@@ -100,14 +210,15 @@ static void file_scan(void)
             unsigned char type=entry[18];
             char *name=(char *)(entry+19);
 
-            if(name[0]!='.'){
+            if(name[0]!='.' &&
+               (file_reader_mode==0 ||
+                (file_reader_mode==1 &&
+                 (type==4 ||
+                  (type==8 && file_readable(name)))) ||
+                (file_reader_mode==2 &&
+                 type==8 && file_note_name(name)))){
 
-                file_copy(
-                    file_names[file_count],
-                    name,FILE_NAME);
-
-                file_types[file_count]=type;
-                file_count++;
+                file_insert_entry(name,type);
             }
 
             pos+=length;
@@ -174,7 +285,13 @@ static void file_draw(void)
     rect(0,0,480,272,0x12161c);
     rect(0,0,480,38,0x1c242e);
 
-    draw_text(12,11,"KIMDECK | Files",0x44e5c1);
+    draw_text(12,11,
+        file_reader_mode?
+        "KIMDECK | Reader":
+        "KIMDECK | Files",0x44e5c1);
+
+    if(file_truncated)
+        draw_text(300,11,"128 MAX",0xe7c36c);
 
     rect(390,5,80,28,0x3c5f8c);
     draw_text(414,11,"HOME",0xffffff);
@@ -190,6 +307,8 @@ static void file_draw(void)
 
     else if(file_count==0)
         draw_text(12,65,
+            file_reader_mode?
+            "No readable documents":
             "Empty directory",0xaab9c8);
 
     for(int row=0;row<FILE_ROWS;row++){

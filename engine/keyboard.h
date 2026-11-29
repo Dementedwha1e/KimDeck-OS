@@ -263,8 +263,18 @@ static void keyboard_handle(void)
 
         if(state!=2){
 
-            if(current_app==0)
-                note_save();
+            if(current_app==0){
+
+                note_mode=0;
+
+                if(note_dirty && note_save()<0){
+                    keyboard_redraw();
+                    return;
+                }
+            }
+
+            if(current_app==1)
+                reader_close();
 
             keyboard_shift=0;
             keyboard_symbol=0;
@@ -275,6 +285,11 @@ static void keyboard_handle(void)
 
         return;
     }
+
+    /* Ignore typing outside the note editor */
+
+    if(current_app==0 && note_mode!=0)
+        return;
 
     /* 2048 */
 
