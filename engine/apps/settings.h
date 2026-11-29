@@ -475,6 +475,7 @@ static void settings_records(void)
 }
 
 #include "../sdk/power.h"
+#include "maintenance.h"
 
 /* Draw selected screen */
 
@@ -503,12 +504,7 @@ static void settings_draw(void)
             break;
 
         case 5:
-            settings_header(
-                "KIMDECK | Maintenance");
-
-            draw_text(12,70,
-                "Coming soon",
-                0xaab9c8);
+            maintenance_draw();
             break;
 
         case 6:
@@ -559,9 +555,18 @@ static int settings_touch(int x,int y)
         if(settings_page==0)
             return 1;
 
-        settings_page=0;
-        settings_confirm=0;
-        power_pending=0;
+        if(settings_page==5 &&
+           maintenance_page!=0){
+
+            maintenance_page=0;
+
+        } else {
+
+            settings_page=0;
+            settings_confirm=0;
+            power_pending=0;
+            maintenance_page=0;
+        }
 
     } else if(settings_page==0){
 
@@ -596,6 +601,10 @@ static int settings_touch(int x,int y)
                 }
             }
         }
+
+    } else if(settings_page==5){
+
+        maintenance_touch(x,y);
 
     } else if(settings_page==6){
 
@@ -633,6 +642,7 @@ static void settings_open(void)
     storage_secret_open=0;
 
     power_pending=0;
+    maintenance_page=0;
     settings_page=0;
     settings_confirm=0;
     settings_error=0;
