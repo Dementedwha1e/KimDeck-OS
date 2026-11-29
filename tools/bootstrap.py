@@ -486,6 +486,24 @@ def main():
 
         return
 
+    if args.command in (
+        "repair", "update", "verify", "verify-core"
+    ):
+
+        pending = sorted(
+            entry.name
+            for entry in target.iterdir()
+            if entry.name.casefold().startswith(".kimdeck-")
+        )
+
+        if pending:
+            for name in pending:
+                print("UNFINISHED OPERATION:", name)
+
+            raise RuntimeError(
+                "Interrupted operation requires recovery"
+            )
+
     if args.command == "repair":
 
         require(
