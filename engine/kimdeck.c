@@ -127,6 +127,19 @@ static const char *names[6]={
 
 static void draw_button(int index,int selected)
 {
+    static const char *descriptions[6]={
+        "Write and edit",
+        "Text documents",
+        "Quick calculations",
+        "Game Center",
+        "Browse SD card",
+        "System and tools"
+    };
+
+    static const char *numbers[6]={
+        "01","02","03","04","05","06"
+    };
+
     int col=index%2;
     int row=index/2;
 
@@ -134,17 +147,27 @@ static void draw_button(int index,int selected)
     int y=55+row*70;
     int w=205,h=58;
 
-    u32 bg=index==selected ? 0x3c5f8c : 0x232c36;
-    u32 edge=index==selected ? 0xaadcff : 0x5a6e82;
+    int active=index==selected;
+
+    u32 bg=active?0x142e2b:0x172027;
+    u32 edge=active?0x44e5c1:0x31534e;
 
     rect(x,y,w,h,bg);
     outline(x,y,w,h,edge);
 
-    const char *s=names[index];
-    int len=0;
-    while(s[len])len++;
+    rect(x,y,3,h,edge);
 
-    draw_text(x+(w-len*8)/2,y+21,s,0xffffff);
+    draw_text(
+        x+14,y+8,names[index],
+        active?0x44e5c1:0xdce8e4);
+
+    draw_text(
+        x+w-24,y+8,numbers[index],
+        0x67877c);
+
+    draw_text(
+        x+14,y+32,descriptions[index],
+        0x91aaa3);
 }
 
 static void settings_battery_icon(int x,int y);
@@ -153,7 +176,7 @@ static int recovery_active=0;
 
 static void draw_menu(int selected)
 {
-    rect(0,0,W,H,0x12161c);
+    rect(0,0,W,H,0x080e10);
     rect(0,0,W,38,0x1c242e);
 
     if(recovery_active){
@@ -163,21 +186,36 @@ static void draw_menu(int selected)
 
     } else {
 
-        draw_text(12,11,
-            "KIMDECK " KIMDECK_VERSION,0x44e5c1);
+        draw_text(12,3,
+            "KIMDECK " KIMDECK_UNIT,
+            0x44e5c1);
+
+        draw_text(12,21,
+            KIMDECK_VERSION " | ONE OF ONE",
+            0xaab9c8);
     }
-    draw_text(340,11,"TOUCH UI",0xaab9c8);
+
+    rect(0,38,W,1,0x31594c);
 
     for(int i=0;i<6;i++)
         draw_button(i,selected);
 
-    rect(0,254,W,18,0x1c242e);
-    draw_text(12,254,"Touch to select",0xaab9c8);
-
     settings_battery_icon(340,8);
 
+    rect(0,254,W,18,0x1c242e);
+
+    rect(12,260,6,6,
+        recovery_active?0xe7c36c:0x44e5c1);
+
+    draw_text(26,254,
+        recovery_active?
+        "RECOVERY ACTIVE":"SYSTEM READY",
+        0x91aaa3);
+
     rect(300,254,180,18,0x235c53);
-    draw_text(320,254,"TERMINAL >",0xffffff);
+
+    draw_text(350,254,
+        "TERMINAL >",0x44e5c1);
 }
 
 static int hit_test(int x,int y)
