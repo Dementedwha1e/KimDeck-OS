@@ -137,6 +137,8 @@ static void term_reset(void)
     term_print("Root shell - use with care.\n\n");
 }
 
+#include "kimfetch.h"
+
 /* Execute command and collect output */
 
 static void term_run(void)
@@ -152,6 +154,17 @@ static void term_run(void)
         term_previous,
         term_command,
         TERM_CMD_MAX);
+
+    if(kimfetch_matches(term_command)){
+
+        kimfetch_run();
+
+        term_length=0;
+        term_command[0]=0;
+        term_scroll=0;
+
+        return;
+    }
 
     int pid=process_fork();
 
