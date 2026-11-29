@@ -1,0 +1,184 @@
+=== KIMDECK RESET HARDWARE PROBE ===
+
+=== Kernel ===
+Linux (none) 2.6.30 #5835-79 Wed Apr 25 16:30:42 HKT 2012 armv5tejl unknown
+
+=== Uptime ===
+70.78 0.04
+
+=== Input devices ===
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="STMP3XXX touchscreen"
+P: Phys=
+S: Sysfs=/class/input/input0
+U: Uniq=
+H: Handlers=event0 
+B: EV=9
+B: ABS=1000003
+
+
+=== Input nodes ===
+crw-r--r--    1 0        0         13,  64 Jan  1 00:00 event0
+crw-r--r--    1 0        0         13,  65 Jan  1 00:00 event1
+crw-r--r--    1 0        0         13,  66 Jan  1 00:00 event2
+crw-r--r--    1 0        0         13,  67 Jan  1 00:00 event3
+crw-r--r--    1 0        0         13,  63 Jan  1 00:00 mice
+crw-r--r--    1 0        0         13,  32 Jan  1 00:00 mouse0
+crw-r--r--    1 0        0         13,  33 Jan  1 00:00 mouse1
+crw-r--r--    1 0        0         13,  34 Jan  1 00:00 mouse2
+crw-r--r--    1 0        0         13,  35 Jan  1 00:00 mouse3
+crw-r--r--    1 0        0         13, 128 Jan  1 00:00 tsdev
+
+=== Input sysfs ===
+lrwxrwxrwx    1 0        0               0 Jan  1 00:51 event0 -> input0/event0
+drwxr-xr-x    6 0        0               0 Jan  1 00:51 input0
+
+=== Input device names ===
+/sys/class/input/event0/device/name
+STMP3XXX touchscreen
+
+=== Interrupts ===
+           CPU0
+  0:         78           -  Debug UART
+  2:          9           -  stmp3xxx-mmc error
+  3:          1           -  stmp3xxx-battery, vdd5v
+ 11:          0           -  fsl-usb2-udc
+ 14:         83           -  stmp3xxx-mmc dma
+ 15:          4           -  stmp3xxx-mmc error
+ 16:        330           -  kpp-isr, batdoor, hpsense
+ 20:       1414           -  stmp3xxx-mmc dma
+ 28:       7092           -  stmp3xxx_timer
+ 32:          0           -  batdet
+ 36:          3           -  stmp3xxx_ts_touch
+ 42:         11           -  stmp3xxx_ts_dev
+ 45:          0           -  fb_dma
+ 46:          0           -  fb_error
+ 53:          0           -  stmp3xxx-dcp
+ 54:          0           -  stmp3xxx-dcp
+ 57:          0           -  stmp3xxx-pxp
+Err:          0
+
+=== Platform devices ===
+fsl-usb2-udc
+i2c_stmp.0
+iomon
+mxs_viim.0
+power
+soc-audio.0
+spi_gpio.0
+stmp37xx-dbguart.0
+stmp3xxx-battery.0
+stmp3xxx-bl
+stmp3xxx-dcp
+stmp3xxx-dcpboot
+stmp3xxx-fb
+stmp3xxx-keyboard
+stmp3xxx-mmc.0
+stmp3xxx-mmc.1
+stmp3xxx-mtest
+stmp3xxx-persistent
+stmp3xxx-power-test
+stmp3xxx-pxp
+stmp3xxx-rotdec
+stmp3xxx-rtc
+stmp3xxx_reg.0
+stmp3xxx_reg.1
+stmp3xxx_reg.101
+stmp3xxx_reg.102
+stmp3xxx_reg.103
+stmp3xxx_reg.104
+stmp3xxx_reg.105
+stmp3xxx_reg.106
+stmp3xxx_reg.107
+stmp3xxx_reg.108
+stmp3xxx_reg.109
+stmp3xxx_reg.110
+stmp3xxx_reg.111
+stmp3xxx_reg.112
+stmp3xxx_reg.113
+stmp3xxx_reg.114
+stmp3xxx_reg.115
+stmp3xxx_reg.116
+stmp3xxx_reg.117
+stmp3xxx_reg.118
+stmp3xxx_reg.119
+stmp3xxx_reg.120
+stmp3xxx_reg.121
+stmp3xxx_reg.2
+stmp3xxx_reg.3
+stmp3xxx_reg.4
+stmp3xxx_ts
+stmp3xxx_wdt
+uevent
+
+=== System classes ===
+backlight
+bdi
+firmware
+graphics
+i2c-adapter
+i2c-dev
+input
+lcd
+mem
+misc
+mmc_host
+mtd
+net
+power_supply
+regulator
+rtc
+scsi_device
+scsi_disk
+scsi_host
+sound
+spi_master
+tty
+ubi
+video4linux
+
+=== Kernel drivers ===
+rtc
+snd-page-alloc
+
+=== Power interfaces ===
+state
+
+=== Kernel messages ===
+Linux version 2.6.30 (root@ubuntursyn) (gcc version 4.3.4 (crosstool-NG-1.5.2) ) #5835-79 Wed Apr 25 16:30:42 HKT 2012
+CPU: ARM926EJ-S [41069265] revision 5 (ARMv5TEJ), cr=00053177
+CPU: VIVT data cache, VIVT instruction cache
+Machine: STMP378X
+Memory policy: ECC disabled, Data cache writeback
+On node 0 totalpages: 8192
+free_area_init_node: node 0, pgdat c03498e4, node_mem_map c036c000
+  DMA zone: 24 pages used for memmap
+  DMA zone: 0 pages reserved
+  DMA zone: 3048 pages, LIFO batch:0
+  Normal zone: 40 pages used for memmap
+  Normal zone: 5080 pages, LIFO batch:0
+Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 8128
+Kernel command line: console=ttySAC0,115200 root=/dev/mmcboot1p9 ro rootwait root0=/dev/mmcboot1p8 ro rootwait lcd_panel=ili9322 ssp2=mmc2 xelftest skiplcdinit=1 noprintk
+
+=== Mounted filesystems ===
+rootfs / rootfs rw 0 0
+/dev/root / cramfs ro,relatime 0 0
+none /tmp tmpfs rw,noatime,nodiratime,size=4096k 0 0
+none /proc proc rw,noatime,nodiratime 0 0
+none /sys sysfs rw,noatime,nodiratime 0 0
+/dev/mmcboot1p15 /mnt/area5 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcboot1p13 /mnt/area3 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcboot1p17 /mnt/area7 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcboot1p18 /mnt/area8 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcboot1p19 /mnt/area9 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcblk0p1 /mnt/mmcdisk vfat rw,noatime,fmask=0022,dmask=0000,allow_utime=0022,codepage=cp437,iocharset=cp950 0 0
+/dev/mmcboot1p20 /mnt/area10 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcboot1p21 /mnt/area11 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcboot1p22 /mnt/area12 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcboot1p23 /mnt/area13 cramfs2 ro,noatime,nodiratime 0 0
+/dev/mmcboot1p26 /mnt/areaconfig msdos rw,sync,noatime,nodiratime,fmask=0022,dmask=0000,allow_utime=0022,codepage=cp437 0 0
+/dev/mmcboot1p27 /mnt/areauser msdos rw,noatime,nodiratime,fmask=0022,dmask=0000,allow_utime=0022,codepage=cp950 0 0
+/dev/mmcboot1p28 /mnt/areatmp msdos rw,noatime,nodiratime,fmask=0022,dmask=0000,allow_utime=0022,codepage=cp437 0 0
+/dev/mmcblk0p1 /tmp/sdcard vfat rw,noatime,fmask=0022,dmask=0000,allow_utime=0022,codepage=cp437,iocharset=cp950 0 0
+
+=== PROBE COMPLETE ===
